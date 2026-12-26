@@ -9,9 +9,9 @@
   <meta name="apple-mobile-web-app-title" content="아틸러리 기어" />
   <title>아틸러리 기어 (Artillery Gear)</title>
 
-  <link rel="icon" href="./icon.ico" sizes="any" />
-  <link rel="icon" type="image/png" href="./icon.png" />
-  <link rel="apple-touch-icon" href="./icon.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+  <link rel="icon" type="image/png" sizes="512x512" href="./icon.png" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
   <link rel="manifest" href="./manifest.json" />
   <script src="https://unpkg.com/mqtt@5.3.4/dist/mqtt.min.js"></script>
 
@@ -1402,8 +1402,9 @@
           <span id="hudOnlineCount">1명</span>
         </button>
         <button id="btnFormula" class="icon-btn active" type="button" title="고각 풀샷 각도 공식 전환">📐</button>
-        <button id="btnInstall" class="icon-btn install-btn" type="button">📲 설치</button>
-        <button id="btnSound" class="icon-btn" type="button" aria-label="효과음 토글">🔊</button>
+        <button id="btnInstall" class="icon-btn install-btn" type="button" title="홈 화면에 앱으로 간단 설치">📲 앱 설치</button>
+        <button id="btnBgm" class="icon-btn active" type="button" title="배경음악(BGM) 켜기/끄기">🎵</button>
+        <button id="btnSound" class="icon-btn" type="button" aria-label="효과음 토글" title="효과음 켜기/끄기">🔊</button>
         <button id="btnMenu" class="icon-btn" type="button" title="통합 방/설정">⚙️</button>
       </div>
     </header>
@@ -1530,7 +1531,8 @@
             <span id="roomConnDot" class="conn-dot"></span>
             <span id="roomConnText">연결 중...</span>
           </span>
-          <button id="btnInstallModal" class="icon-btn install-btn" type="button">📲 앱 설치</button>
+          <button id="btnBgmModal" class="icon-btn active" type="button" title="배경음악(BGM) 켜기/끄기">🎵 브금 ON</button>
+          <button id="btnInstallModal" class="icon-btn install-btn" type="button">📲 앱 간단 설치</button>
         </div>
       </div>
       <p class="modal-sub">별도 대기실 없이 모두가 이 방에 모입니다. <strong>풀파워(100) 고각샷</strong>과 다양한 <strong>전장 맵·아이템 4칸 장착</strong>을 골라 출격하세요! (🎲 무작위 기어 시 <strong>15% 확률로 히든 슈퍼탱크</strong> 등장)</p>
@@ -1739,15 +1741,25 @@
     </div>
   </div>
 
-  <!-- iOS 앱 설치 안내 모달 -->
-  <div id="iosModal" class="modal-backdrop hidden">
-    <div class="modal-card">
-      <h2 class="modal-title">📲 아이폰/아이패드 앱 설치</h2>
-      <p class="modal-sub" style="color:#e2e8f0;font-size:13px;line-height:1.6;">
-        1. Safari 하단(또는 상단)의 <strong>공유 버튼(□↑)</strong>을 누르세요.<br />
-        2. 메뉴에서 <strong>「홈 화면에 추가」</strong>를 선택한 뒤 <strong>추가</strong>를 누르면 전체 화면 앱처럼 실행됩니다.
-      </p>
-      <button id="btnCloseIos" class="primary-btn" type="button">확인</button>
+  <!-- 앱 간단 설치 모달 (안드로이드·아이폰·PC·인앱브라우저 자동 안내 + 원클릭 설치) -->
+  <div id="installModal" class="modal-backdrop hidden">
+    <div class="modal-card" style="max-width:460px;">
+      <div class="modal-title">
+        <span>📲 아틸러리 기어 앱 간단 설치</span>
+        <button id="btnCloseInstall" class="icon-btn" type="button">✕</button>
+      </div>
+      <p class="modal-sub" style="color:#cbd5e1;font-size:12px;">홈 화면(또는 바탕화면)에 아이콘으로 설치하면 주소창 없이 전체 화면 앱처럼 바로 실행됩니다!</p>
+
+      <div id="installNativeWrap" style="display:none;margin-bottom:10px;">
+        <button id="btnNativeInstallNow" class="primary-btn" type="button" style="background:linear-gradient(135deg,#16a34a,#0284c7);">🚀 지금 바로 원클릭 설치하기</button>
+      </div>
+
+      <div id="installGuideBody" class="box-card" style="font-size:12.5px;line-height:1.65;color:#e2e8f0;margin-bottom:8px;"></div>
+
+      <div style="display:flex;gap:6px;">
+        <button id="btnCopyAppUrl" class="secondary-btn" type="button" style="margin-top:0;">🔗 게임 주소 복사</button>
+        <button id="btnCloseInstall2" class="primary-btn" type="button" style="margin-top:0;">닫기</button>
+      </div>
     </div>
   </div>
 
@@ -1774,45 +1786,116 @@
       }
 
       /* ========================
-       * PWA 등록 & 설치 버튼
+       * PWA 앱 간단 설치 (원클릭 + 기기별 맞춤 안내)
        * ======================== */
       let deferredPrompt = null;
+      const ua = navigator.userAgent || '';
       const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
-      const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
+      const isIOS = /iPad|iPhone|iPod/.test(ua) && !window.MSStream;
+      const isAndroid = /Android/i.test(ua);
+      const isInApp = /KAKAOTALK|NAVER|Instagram|FBAN|FBAV|Line/i.test(ua);
       const btnInstall = document.getElementById('btnInstall');
       const btnInstallModal = document.getElementById('btnInstallModal');
-      const iosModal = document.getElementById('iosModal');
+      const installModal = document.getElementById('installModal');
 
       function showInstallButtons(visible) {
         const d = visible && !isStandalone ? 'inline-flex' : 'none';
         btnInstall.style.display = d;
         btnInstallModal.style.display = d;
       }
-      if (isIOS && !isStandalone) showInstallButtons(true);
+
+      // 독립 앱으로 이미 실행 중이 아니면 항상 '앱 간단 설치' 버튼 표시
+      if (!isStandalone) showInstallButtons(true);
+
+      function renderInstallGuide() {
+        const nativeWrap = document.getElementById('installNativeWrap');
+        const body = document.getElementById('installGuideBody');
+        nativeWrap.style.display = deferredPrompt ? 'block' : 'none';
+
+        if (isInApp) {
+          body.innerHTML =
+            `<strong style="color:#fde047;">⚠️ 카카오톡·네이버 등 인앱 브라우저로 접속 중입니다</strong><br />` +
+            `1. 아래 <b>「🔗 게임 주소 복사」</b> 버튼을 누르거나 우측 메뉴(⋮)에서 <b>「다른 브라우저로 열기」</b>를 선택하세요.<br />` +
+            `2. <b>Chrome(안드로이드)</b> 또는 <b>Safari(아이폰)</b>에서 열면 <b>📲 앱 설치</b> 버튼으로 바로 설치할 수 있습니다.`;
+        } else if (isIOS) {
+          body.innerHTML =
+            `<strong style="color:#7dd3fc;">🍎 아이폰 / 아이패드 (Safari)</strong><br />` +
+            `1. Safari 화면 하단(또는 상단)의 <b>공유 버튼(□↑)</b>을 누르세요.<br />` +
+            `2. 아래로 내려 <b>「홈 화면에 추가」</b> → 우측 상단 <b>「추가」</b>를 누르면 앱 아이콘이 생성됩니다!`;
+        } else if (isAndroid) {
+          body.innerHTML =
+            `<strong style="color:#86efac;">🤖 안드로이드 (Chrome / 삼성 인터넷)</strong><br />` +
+            (deferredPrompt
+              ? `위 <b>「🚀 지금 바로 원클릭 설치하기」</b> 버튼을 누르면 즉시 홈 화면에 설치됩니다!`
+              : `1. 브라우저 우측 상단(또는 하단) 메뉴 <b>(⋮ 또는 ≡)</b>를 누르세요.<br />2. <b>「앱 설치」</b> 또는 <b>「홈 화면에 추가」</b>를 누르면 바로 앱으로 설치됩니다!`);
+        } else {
+          body.innerHTML =
+            `<strong style="color:#7dd3fc;">💻 PC (Chrome / Edge)</strong><br />` +
+            (deferredPrompt
+              ? `위 <b>「🚀 지금 바로 원클릭 설치하기」</b> 버튼을 누르면 바탕화면에 앱으로 바로 설치됩니다!`
+              : `1. 브라우저 주소창 오른쪽 끝의 <b>설치 아이콘(🖥️↓)</b>을 클릭하거나 메뉴(⋮) → <b>「앱으로 설치」</b>를 선택하세요.<br />2. 바탕화면에 바로가기 아이콘이 생겨 독립 앱처럼 실행됩니다!`);
+        }
+      }
 
       window.addEventListener('beforeinstallprompt', (e) => {
         e.preventDefault();
         deferredPrompt = e;
         showInstallButtons(true);
+        if (!installModal.classList.contains('hidden')) renderInstallGuide();
       });
+
       window.addEventListener('appinstalled', () => {
         deferredPrompt = null;
         showInstallButtons(false);
+        installModal.classList.add('hidden');
+        showToast('🎉 아틸러리 기어 앱 설치 완료!', 2400);
       });
 
-      async function handleInstallClick() {
-        if (deferredPrompt) {
-          deferredPrompt.prompt();
-          await deferredPrompt.userChoice;
+      async function triggerNativeInstall() {
+        if (!deferredPrompt) return false;
+        deferredPrompt.prompt();
+        const choice = await deferredPrompt.userChoice;
+        if (choice && choice.outcome === 'accepted') {
           deferredPrompt = null;
           showInstallButtons(false);
-        } else if (isIOS) {
-          iosModal.classList.remove('hidden');
+          installModal.classList.add('hidden');
+          return true;
+        }
+        return false;
+      }
+
+      async function handleInstallClick() {
+        if (deferredPrompt && !isInApp) {
+          await triggerNativeInstall();
+        } else {
+          renderInstallGuide();
+          installModal.classList.remove('hidden');
         }
       }
+
       btnInstall.addEventListener('click', handleInstallClick);
       btnInstallModal.addEventListener('click', handleInstallClick);
-      document.getElementById('btnCloseIos').addEventListener('click', () => iosModal.classList.add('hidden'));
+      document.getElementById('btnNativeInstallNow').addEventListener('click', triggerNativeInstall);
+      const closeInstallModal = () => installModal.classList.add('hidden');
+      document.getElementById('btnCloseInstall').addEventListener('click', closeInstallModal);
+      document.getElementById('btnCloseInstall2').addEventListener('click', closeInstallModal);
+      installModal.addEventListener('click', (e) => { if (e.target.id === 'installModal') closeInstallModal(); });
+
+      document.getElementById('btnCopyAppUrl').addEventListener('click', async () => {
+        const url = window.location.href;
+        try {
+          await navigator.clipboard.writeText(url);
+          showToast('📋 게임 주소가 복사되었습니다!', 1600);
+        } catch (e) {
+          const tmp = document.createElement('input');
+          tmp.value = url;
+          document.body.appendChild(tmp);
+          tmp.select();
+          try { document.execCommand('copy'); } catch (err) {}
+          tmp.remove();
+          showToast('📋 게임 주소가 복사되었습니다!', 1600);
+        }
+      });
 
       if ('serviceWorker' in navigator) {
         window.addEventListener('load', () => {
@@ -1823,20 +1906,205 @@
       }
 
       /* ========================
-       * 효과음 엔진 (탱크·무기별 고유 발사/착탄 사운드)
+       * 효과음 & 내장 BGM 신디사이저 (Web Audio API)
        * ======================== */
+      const BGM_STORAGE_KEY = 'fort_bgm_enabled_v1';
+      let sharedAudioCtx = null;
+
+      function getSharedAudioCtx() {
+        if (!sharedAudioCtx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) sharedAudioCtx = new AudioCtx();
+        }
+        if (sharedAudioCtx && sharedAudioCtx.state === 'suspended') {
+          sharedAudioCtx.resume().catch(() => {});
+        }
+        return sharedAudioCtx;
+      }
+
+      const BGM = (() => {
+        let enabled = localStorage.getItem(BGM_STORAGE_KEY) !== '0';
+        let mode = 'lobby'; // 'lobby' | 'battle'
+        let timerId = null;
+        let step = 0;
+        let unlocked = false;
+
+        // MIDI 음높이 -> Hz 변환
+        const m2f = (m) => 440 * Math.pow(2, (m - 69) / 12);
+
+        // 전투 BGM: 경쾌한 포트리스풍 아케이드 행진곡 (32스텝 = 4마디 루프, 126 BPM 8분음표)
+        const BATTLE_MEL = [
+          72, 0, 76, 79, 84, 0, 79, 76,
+          74, 0, 77, 81, 79, 0, 0,  0,
+          76, 0, 79, 84, 83, 79, 76, 74,
+          72, 74, 76, 79, 74, 0, 0,  0,
+          72, 0, 76, 79, 84, 0, 81, 79,
+          77, 0, 81, 84, 83, 79, 74, 0,
+          76, 79, 84, 83, 81, 79, 76, 74,
+          72, 0, 76, 79, 72, 0, 0,  0
+        ];
+        const BATTLE_BASS = [
+          48, 60, 48, 60, 48, 60, 48, 60,
+          43, 55, 43, 55, 43, 55, 47, 55,
+          45, 57, 45, 57, 40, 52, 40, 52,
+          41, 53, 41, 53, 43, 55, 47, 55,
+          48, 60, 48, 60, 45, 57, 45, 57,
+          41, 53, 41, 53, 43, 55, 43, 55,
+          48, 60, 45, 57, 41, 53, 43, 55,
+          48, 60, 43, 55, 48, 0,  43, 0
+        ];
+
+        // 대기방 BGM: 편안하고 산뜻한 전술 로비 테마 (32스텝, 96 BPM 8분음표)
+        const LOBBY_MEL = [
+          64, 0, 67, 0, 72, 0, 71, 67,
+          69, 0, 64, 0, 67, 0, 0,  0,
+          65, 0, 69, 0, 72, 0, 74, 72,
+          71, 0, 67, 0, 62, 0, 0,  0
+        ];
+        const LOBBY_BASS = [
+          48, 0, 55, 0, 48, 0, 55, 0,
+          45, 0, 52, 0, 45, 0, 52, 0,
+          41, 0, 48, 0, 41, 0, 48, 0,
+          43, 0, 50, 0, 43, 0, 50, 0
+        ];
+
+        function playNote(c, midi, dur, type, vol, cutoff = 1800) {
+          if (!midi) return;
+          const now = c.currentTime;
+          const osc = c.createOscillator();
+          const flt = c.createBiquadFilter();
+          const gain = c.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(m2f(midi), now);
+          flt.type = 'lowpass';
+          flt.frequency.setValueAtTime(cutoff, now);
+          gain.gain.setValueAtTime(0.0001, now);
+          gain.gain.linearRampToValueAtTime(vol, now + 0.014);
+          gain.gain.exponentialRampToValueAtTime(0.0008, now + dur);
+          osc.connect(flt);
+          flt.connect(gain);
+          gain.connect(c.destination);
+          osc.start(now);
+          osc.stop(now + dur + 0.02);
+        }
+
+        function playDrum(c, kind) {
+          const now = c.currentTime;
+          if (kind === 'kick') {
+            const osc = c.createOscillator();
+            const gain = c.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(125, now);
+            osc.frequency.exponentialRampToValueAtTime(42, now + 0.085);
+            gain.gain.setValueAtTime(0.06, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.095);
+            osc.connect(gain); gain.connect(c.destination);
+            osc.start(now); osc.stop(now + 0.1);
+          } else {
+            const len = Math.floor(c.sampleRate * 0.032);
+            const buf = c.createBuffer(1, len, c.sampleRate);
+            const d = buf.getChannelData(0);
+            for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / len);
+            const src = c.createBufferSource();
+            src.buffer = buf;
+            const hp = c.createBiquadFilter();
+            hp.type = 'highpass'; hp.frequency.value = 5200;
+            const gain = c.createGain();
+            gain.gain.setValueAtTime(0.022, now);
+            gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.032);
+            src.connect(hp); hp.connect(gain); gain.connect(c.destination);
+            src.start(now);
+          }
+        }
+
+        function tick() {
+          if (!enabled || document.hidden) return;
+          const c = getSharedAudioCtx();
+          if (!c || c.state !== 'running') return;
+
+          if (mode === 'battle') {
+            const idx = step % BATTLE_MEL.length;
+            const mel = BATTLE_MEL[idx];
+            const bas = BATTLE_BASS[idx];
+            if (mel) playNote(c, mel, 0.2, 'square', 0.028, 1550);
+            if (bas) playNote(c, bas, 0.17, 'triangle', 0.048, 900);
+            if (idx % 4 === 0) playDrum(c, 'kick');
+            else if (idx % 2 === 1) playDrum(c, 'hat');
+          } else {
+            const idx = step % LOBBY_MEL.length;
+            const mel = LOBBY_MEL[idx];
+            const bas = LOBBY_BASS[idx];
+            if (mel) playNote(c, mel, 0.34, 'triangle', 0.038, 1400);
+            if (bas) playNote(c, bas, 0.3, 'sine', 0.045, 700);
+          }
+          step++;
+        }
+
+        function restartTimer() {
+          if (timerId) { clearInterval(timerId); timerId = null; }
+          if (!enabled || !unlocked) return;
+          const stepMs = mode === 'battle' ? 238 : 310;
+          timerId = setInterval(tick, stepMs);
+        }
+
+        function syncButtons() {
+          const hudBtn = document.getElementById('btnBgm');
+          const modBtn = document.getElementById('btnBgmModal');
+          if (hudBtn) {
+            hudBtn.textContent = enabled ? '🎵' : '🎵✕';
+            hudBtn.classList.toggle('active', enabled);
+          }
+          if (modBtn) {
+            modBtn.textContent = enabled ? '🎵 브금 ON' : '🔇 브금 OFF';
+            modBtn.classList.toggle('active', enabled);
+          }
+        }
+
+        function unlock() {
+          if (unlocked) {
+            getSharedAudioCtx();
+            return;
+          }
+          unlocked = true;
+          getSharedAudioCtx();
+          if (enabled) restartTimer();
+        }
+
+        ['pointerdown', 'keydown'].forEach((ev) => {
+          window.addEventListener(ev, unlock, { passive: true });
+        });
+
+        document.addEventListener('visibilitychange', () => {
+          if (!document.hidden && enabled && unlocked) getSharedAudioCtx();
+        });
+
+        syncButtons();
+
+        return {
+          setMode(nextMode) {
+            if (mode === nextMode) return;
+            mode = nextMode;
+            step = 0;
+            restartTimer();
+          },
+          toggle() {
+            enabled = !enabled;
+            localStorage.setItem(BGM_STORAGE_KEY, enabled ? '1' : '0');
+            if (enabled) { unlocked = true; getSharedAudioCtx(); restartTimer(); }
+            else if (timerId) { clearInterval(timerId); timerId = null; }
+            syncButtons();
+            return enabled;
+          },
+          isEnabled() { return enabled; }
+        };
+      })();
+
       const Sound = (() => {
-        let ctx = null;
         let enabled = true;
 
         function ensure() {
           if (!enabled) return null;
-          if (!ctx) {
-            const AudioCtx = window.AudioContext || window.webkitAudioContext;
-            if (AudioCtx) ctx = new AudioCtx();
-          }
-          if (ctx && ctx.state === 'suspended') ctx.resume().catch(() => {});
-          return ctx;
+          return getSharedAudioCtx();
         }
 
         function tone(freq, endFreq, dur, type = 'sine', gainVal = 0.14, delaySec = 0) {
@@ -3153,6 +3421,7 @@
         document.getElementById('resultModal').classList.add('hidden');
         document.getElementById('btnResume').style.display = 'block';
         document.getElementById('deadChatFeed').innerHTML = '';
+        BGM.setMode('battle');
 
         const modeName = p.mode === 'coop' ? '🤝 협동 모드' : '⚔️ 대전 모드';
         addChatMessage({ sys: true, text: `${modeName} 시작! (${MAP_META[p.mapTheme]?.title || p.mapTheme})` });
@@ -5257,6 +5526,15 @@
         if (e.target.id === 'formulaModal') closeFormulaModal();
       });
 
+      document.getElementById('btnBgm').addEventListener('click', (e) => {
+        BGM.toggle();
+        e.currentTarget.blur();
+      });
+      document.getElementById('btnBgmModal').addEventListener('click', (e) => {
+        BGM.toggle();
+        e.currentTarget.blur();
+      });
+
       document.getElementById('btnSound').addEventListener('click', (e) => {
         const on = Sound.toggle();
         e.currentTarget.textContent = on ? '🔊' : '🔇';
@@ -5268,10 +5546,12 @@
         document.getElementById('onlinePopover').classList.remove('open');
         renderRoomUI();
         document.getElementById('setupModal').classList.remove('hidden');
+        BGM.setMode('lobby');
       });
 
       document.getElementById('btnResume').addEventListener('click', () => {
         document.getElementById('setupModal').classList.add('hidden');
+        if (state.running) BGM.setMode('battle');
       });
 
       document.getElementById('btnStart').addEventListener('click', hostStartGame);
@@ -5286,6 +5566,7 @@
         document.getElementById('resultModal').classList.add('hidden');
         renderRoomUI();
         document.getElementById('setupModal').classList.remove('hidden');
+        BGM.setMode('lobby');
       });
 
       document.querySelectorAll('#modeOpts .opt-btn').forEach((btn) => {
