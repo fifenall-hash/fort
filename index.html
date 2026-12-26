@@ -1393,7 +1393,7 @@
             <div class="wind-bar-center"></div>
             <div id="windBarFill" class="wind-bar-fill"></div>
           </div>
-          <span id="windVal">0.00</span>
+          <span id="windVal">0</span>
         </div>
       </div>
 
@@ -1430,11 +1430,10 @@
         <div class="bal-header">
           <div class="bal-top">
             <span class="bal-chip"><span class="k">🎯표적:</span> <span id="balTarget" class="v">-</span></span>
-            <span class="bal-chip"><span class="k">Δx:</span> <span id="balDx" class="v mv-dx">0</span></span>
-            <span class="bal-chip"><span class="k">Δy:</span> <span id="balDy" class="v mv-dy">0</span></span>
-            <span class="bal-chip"><span class="k">💨W:</span> <span id="balWind" class="v mv-aw">0.00</span></span>
+            <span class="bal-chip"><span class="k">거리 D:</span> <span id="balDx" class="v mv-dx">0.0칸</span></span>
+            <span class="bal-chip"><span class="k">높이 H:</span> <span id="balDy" class="v mv-dy">0.0칸</span></span>
+            <span class="bal-chip"><span class="k">💨바람 W:</span> <span id="balWind" class="v mv-aw">0</span></span>
             <span id="balAngleChip" class="bal-chip hit"><span class="k">📐풀샷 고각:</span> <span id="balHighAngle" class="v">-</span></span>
-            <span class="bal-chip low"><span class="k">(저각:</span> <span id="balLowAngle" class="v">-</span><span class="k">)</span></span>
           </div>
           <div>
             <button id="btnOpenFormulaGuide" class="bal-guide-btn" type="button">📘 공식 해설 · 유도</button>
@@ -1656,89 +1655,71 @@
     </div>
   </div>
 
-  <!-- 고각 풀샷 각도 역산 공식 해설 & 유도 모달 -->
+  <!-- 고각 풀샷 암산 공식 해설 & 유도 모달 -->
   <div id="formulaModal" class="modal-backdrop hidden">
-    <div class="modal-card wide" style="max-width:740px;">
+    <div class="modal-card wide" style="max-width:720px;">
       <div class="modal-title">
-        <span>📘 고각 풀샷(P=100) 각도 역산 공식 해설 &amp; 유도</span>
+        <span>📘 포트리스식 고각 풀샷 암산 공식 &amp; 유도</span>
         <button id="btnCloseFormulaModal" class="icon-btn" type="button">✕ 닫기</button>
       </div>
-      <p class="modal-sub">스페이스/FIRE를 끝까지 눌러 <strong>풀파워(P = 100)</strong>로 발사할 때, 포트리스 고각 공략집처럼 <strong>정확히 몇 도(θ)로 쏴야 명중하는지</strong> 역산하는 공식입니다.</p>
+      <p class="modal-sub">삼각함수(sin, cos, arcsin, arctan) 없이 <strong>덧셈·뺄셈만으로 실전에서 바로 암산</strong>할 수 있도록 거리와 바람을 <strong>1칸 = 1°, 1바람 = 1°</strong>로 맞춘 포트리스 공략집 방식 공식입니다!</p>
 
       <div class="guide-section">
-        <div class="guide-h3">1️⃣ 고각 풀샷 각도 공식 (원래 식 vs 현재 상태 대입식)</div>
+        <div class="guide-h3">1️⃣ 고각 풀샷 암산 공식 (원래 식 vs 현재 상태 대입식)</div>
         <div class="guide-formula-card">
-          <div style="font-size:11px;font-weight:800;color:#7dd3fc;margin-bottom:5px;">[원래 공식 · 풀파워 P = 100 기준]</div>
-          <div id="guideOrigEq" class="math-expr" style="font-size:11.5px;"></div>
+          <div style="font-size:11px;font-weight:800;color:#7dd3fc;margin-bottom:5px;">[원래 공식 · 풀파워 100 기준 · 사칙연산만으로 계산!]</div>
+          <div id="guideOrigEq" class="math-expr" style="font-size:14px;"></div>
+          <div style="margin-top:5px;font-size:11px;color:#94a3b8;">※ 평지(높이차 H ≈ 0)에서는 뒤 항이 0이 되어 딱 <strong style="color:#fde047;">θ = 90 − D + W</strong>만 암산하면 됩니다!</div>
         </div>
         <div class="guide-formula-card">
           <div style="font-size:11px;font-weight:800;color:#fde047;margin-bottom:5px;">[현재 상태 적용식]</div>
-          <div id="guideCurrEq" class="math-expr num" style="font-size:10.3px;"></div>
+          <div id="guideCurrEq" class="math-expr num" style="font-size:12.5px;"></div>
           <div id="guideCurrSummary" style="margin-top:6px;font-size:11.5px;color:#bae6fd;"></div>
         </div>
       </div>
 
       <div class="guide-section">
-        <div class="guide-h3">2️⃣ 화면에 보이는 3가지 값(Δx, Δy, W)으로 각도 θ를 구합니다</div>
+        <div class="guide-h3">2️⃣ 화면에서 읽는 3가지 숫자 (D, W, H)</div>
         <table class="guide-var-table" style="margin-bottom:8px;">
           <thead>
             <tr>
               <th style="width:56px;">기호</th>
-              <th style="width:110px;">현재 값</th>
+              <th style="width:100px;">현재 값</th>
               <th>쉬운 설명</th>
             </tr>
           </thead>
           <tbody id="guideVarTbody"></tbody>
         </table>
         <div style="font-size:11.5px;color:#bae6fd;background:#1e293b;border:1px solid #334155;border-radius:8px;padding:7px 9px;line-height:1.5;">
-          <strong>⚙️ 전제 (전 무기 공통 · 포트리스 고각 풀샷 기준)</strong><br />
-          • <b>중력 g = 1</b>, <b>풀파워 초속도 P = 100</b> (P² = 10000), <b>바람 W = 가로 가속도</b> (−0.40 ~ +0.40)<br />
-          • 공식이 <b>90° 초과의 각도</b>(예: 95°)를 알려주면 순풍이 아주 강하다는 뜻이므로, <b>뒤로 돌아서 (180° − θ) 백샷</b>하거나 <b>정면 저각 풀샷</b>을 쏘면 명중합니다!
+          <strong>💡 실전 1초 암산 꿀팁</strong><br />
+          • <b>평지/언덕:</b> 그냥 <b>90 − 거리(D) + 바람(W)</b>만 계산하고 Space/FIRE를 끝까지 눌러 100 풀샷!<br />
+          • <b>순풍이 강해 90°를 넘으면?</b> 예: 계산값이 <b>94°</b>라면 <b>반대로 돌아서 (180 − 94 = 86°) 백샷 풀샷</b>하면 정확히 명중!<br />
+          • <b>화산/요새처럼 고저차가 클 때:</b> 상대가 높으면(+) 각도를 살짝 내리고, 낮으면(−) 살짝 올려주는 <b>−(D+W)×H÷60</b>만 보정!
         </div>
       </div>
 
       <div class="guide-section">
-        <div class="guide-h3">3️⃣ 포트리스2 공략집 공식(90° − 거리 ± 바람)과 어떤 관계인가요?</div>
-        <ul style="margin:0;padding-left:18px;font-size:12px;line-height:1.6;color:#e2e8f0;">
-          <li><strong>90°</strong>: 무풍일 때 수직으로 쏴서 제자리에 떨어지는 <b>기준 자살각</b>입니다.</li>
-          <li><strong>− ½·arcsin(...)</strong>: 상대가 멀수록 각도를 90°에서 내려주는 <b>거리 보정항</b>입니다.</li>
-          <li><strong>+ ½·(arctan W + arctan(Δy/Δx))</strong>: <span class="mv-aw">순풍(W &gt; 0)</span>이면 각도를 높이고 <span class="mv-aw">역풍(W &lt; 0)</span>이면 각도를 낮추는 <b>바람 보정</b>과, 상대가 높을수록 각도를 올리는 <b>고저차 보정</b>입니다!</li>
-          <li id="guideApproxLine" style="color:#fde047;"></li>
-        </ul>
-      </div>
-
-      <div class="guide-section">
-        <div class="guide-h3">4️⃣ 이 공식은 어떻게 유도되나요? (4단계)</div>
+        <div class="guide-h3">3️⃣ 이 간단한 식이 어떻게 나오나요? (3단계 쉬운 유도)</div>
 
         <div class="step-card">
-          <strong>Step 1. 풀파워(P = 100) 포물선 방정식에서 시간 t 없애기</strong><br />
-          가로 <b>Δx = 100·cosθ·t + ½·W·t²</b>, 세로 <b>Δy = 100·sinθ·t − ½·t²</b>에서 <b>t</b>를 소거하면 다음 관계식이 나옵니다.
-          <div class="step-eq math-expr">
-            2(<span class="mv-dx">Δx</span>·sin<span class="mv-th">θ</span> − <span class="mv-dy">Δy</span>·cos<span class="mv-th">θ</span>)(cos<span class="mv-th">θ</span> + <span class="mv-aw">W</span>·sin<span class="mv-th">θ</span>) = <span class="frac"><span class="frac-top">(<span class="mv-dx">Δx</span> + <span class="mv-aw">W</span>·<span class="mv-dy">Δy</span>)²</span><span class="frac-bot">10000</span></span>
-          </div>
+          <strong>Step 1. 무풍 평지: 왜 「90 − D」 인가요?</strong><br />
+          90°로 수직 발사하면 제자리(거리 0)에 떨어지는 <b>자살각</b>입니다. 고각(70°~90°) 구간에서는 각도를 90°에서 <b>1° 내릴 때마다</b> 포탄이 수평으로 거의 일정하게 날아갑니다(sin2θ ≈ 2(90°−θ)).<br />
+          우리 게임은 맵 전체 폭을 <b>딱 15칸</b>으로 맞춰 <b>1칸 = 정확히 1°</b>가 되게 설계했으므로, 거리 <b>D칸</b>이면 바로 <b>90 − D</b>가 됩니다!
+          <div class="step-eq math-expr">무풍 평지 고각: <b>θ</b> = 90° − <span class="mv-dx">D</span></div>
         </div>
 
         <div class="step-card">
-          <strong>Step 2. 배각 공식(2θ)으로 펼치기</strong><br />
-          2sinθcosθ = sin2θ, 2sin²θ = 1−cos2θ, 2cos²θ = 1+cos2θ를 대입해 정리하면 <b>2θ에 대한 1차 삼각방정식</b>이 됩니다.
-          <div class="step-eq math-expr">
-            (<span class="mv-dx">Δx</span> − <span class="mv-aw">W</span><span class="mv-dy">Δy</span>)·sin2<span class="mv-th">θ</span> − (<span class="mv-aw">W</span><span class="mv-dx">Δx</span> + <span class="mv-dy">Δy</span>)·cos2<span class="mv-th">θ</span> = <span class="frac"><span class="frac-top">(<span class="mv-dx">Δx</span> + <span class="mv-aw">W</span><span class="mv-dy">Δy</span>)²</span><span class="frac-bot">10000</span></span> − <span class="mv-aw">W</span><span class="mv-dx">Δx</span> + <span class="mv-dy">Δy</span>
-          </div>
-        </div>
-
-        <div class="step-card">
-          <strong>Step 3. 삼각함수 합성으로 sin(2θ − φ) 하나로 묶기</strong><br />
-          좌변의 크기 R = √[(Δx²+Δy²)(1+W²)], 위상각 <b>φ = arctan(W) + arctan(Δy/Δx)</b>로 합치면 sin 하나만 남습니다!
-          <div class="step-eq math-expr">
-            sin(2<span class="mv-th">θ</span> − φ) = S &nbsp;⇒&nbsp; 2<span class="mv-th">θ</span> − φ = 180° − arcsin(S) &nbsp;(고각 해) &nbsp;또는&nbsp; arcsin(S) &nbsp;(저각 해)
-          </div>
-          <div id="guideStep3Live" style="margin-top:4px;font-size:11px;color:#7dd3fc;"></div>
+          <strong>Step 2. 바람 추가: 왜 「+ W」 인가요?</strong><br />
+          바람 1눈금의 가속도를 중력의 <b>1° 비율(π/180)</b>로 맞춰 놓았기 때문에, <b>바람 1칸 = 정확히 각도 1°</b> 효과를 냅니다!<br />
+          <b>순풍(+W)</b>은 바람이 멀리 보내주니 각도를 높이고(<b>+W</b>), <b>역풍(−W)</b>은 바람을 뚫어야 하니 각도를 낮춰(<b>−|W|</b>) 쏘면 정확히 상쇄됩니다.
+          <div class="step-eq math-expr">평지 바람 포함: <b>θ</b> = 90° − <span class="mv-dx">D</span> + <span class="mv-aw">W</span></div>
         </div>
 
         <div class="step-card" style="margin-bottom:0;">
-          <strong>Step 4. 양변을 2로 나누면 최종 고각 풀샷 각도 완성!</strong><br />
-          고각 해를 2로 나누면 <b>θ<sub>고각</sub> = 90° − ½·arcsin(S) + ½·(arctan W + arctan(Δy/Δx))</b>가 바로 얻어집니다.
-          <div id="guideStep4Live" style="margin-top:5px;font-size:11.5px;color:#fde047;font-weight:700;"></div>
+          <strong>Step 3. 고저차 보정: 왜 「− (D + W) × H ÷ 60」 인가요?</strong><br />
+          상대가 나보다 높은 곳(<b>H &gt; 0</b>)에 있으면 포탄이 떨어지다 일찍 착탄해 체공 시간이 <b>H ÷ 57.3 (≈ H ÷ 60)</b> 비율만큼 짧아집니다. 반대로 낮은 곳(<b>H &lt; 0</b>)이면 체공 시간이 그만큼 길어지죠.<br />
+          체공 시간이 변한 비율만큼 거리·바람 효과(<b>D + W</b>)가 달라지므로 <b>−(D + W) × H ÷ 60</b>을 보정해 주면 고저차가 큰 맵에서도 정통 명중합니다!
+          <div id="guideStep3Live" style="margin-top:5px;font-size:11.5px;color:#fde047;font-weight:700;"></div>
         </div>
       </div>
 
@@ -2193,18 +2174,17 @@
       function makeSeed() { return Math.floor(Math.random() * 0x7fffffff) + 1; }
 
       /* ========================
-       * 전장 & 정규화 물리 상수 (g = 1, P = v₀, W = a_w · 체감 동일)
+       * 전장 & 포트리스 고각 암산 단위계 (1칸 = 1°, 1바람 = 1°, 맵 전체폭 = 딱 15칸)
        * ======================== */
       const WORLD_W = 1000;
       const WORLD_H = 540;
       const GRAVITY = 0.25;
-      const MAX_LAUNCH_SPEED = 16.4;
-      const UNIT_PX = (MAX_LAUNCH_SPEED / 100) ** 2 / GRAVITY; // 0.107584 px = 1 물리거리단위
-      const UNIT_FRAMES = (MAX_LAUNCH_SPEED / 100) / GRAVITY;  // 0.656 frame = 1 물리시간단위
-      const WIND_MAX = 0.40;
-      const WIND_ACCEL = GRAVITY;
+      const MAX_LAUNCH_SPEED = 21.85;                                           // 풀샷 고각 1° = 66.66px (맵 1000px = 딱 15.0칸)
+      const PX_PER_DEG = 2 * (MAX_LAUNCH_SPEED ** 2 / GRAVITY) * (Math.PI / 180); // 66.66px = 1칸 = 1°
+      const WIND_MAX = 12;                                                      // 바람 정수 -12 ~ +12 (1바람 = 정확히 1°)
+      const WIND_ACCEL = GRAVITY * (Math.PI / 180);                             // 1바람당 수평 가속도
       const FIXED_DT = 1 / 60;
-      const TANK_SCALE = 0.78; // 탱크 크기 축소 (기존 대비 약 22% 슬림하게)
+      const TANK_SCALE = 0.78;
 
       const canvas = document.getElementById('gameCanvas');
       const ctx = canvas.getContext('2d');
@@ -2988,7 +2968,7 @@
           y,
           vy: 0,
           facing,
-          angle: 65,
+          angle: 78,
           slope: 0,
           hp: g.hp,
           maxHp: g.hp,
@@ -3023,9 +3003,9 @@
       }
 
       function rollWind() {
-        const step = Math.round(Math.random() * 40 - 20);
-        const w = Math.round(step * 2) / 100;
-        return Math.abs(w) < 0.02 ? 0 : w;
+        // -12 ~ +12 정수 바람 (1바람 = 1° · 암산에 최적!)
+        const w = Math.round(Math.random() * 24 - 12);
+        return w;
       }
 
       function hostStartGame() {
@@ -3256,32 +3236,6 @@
         };
       }
 
-      function solveFullShotAngle(dxUnit, dyUnit, windEff, P = 100) {
-        const phiW = Math.atan(windEff);
-        const phiH = Math.atan2(dyUnit, dxUnit);
-        const R = Math.sqrt((dxUnit * dxUnit + dyUnit * dyUnit) * (1 + windEff * windEff));
-        if (R < 1e-6) return { status: 'too_close' };
-        const num = ((dxUnit + windEff * dyUnit) ** 2) / (P * P) - windEff * dxUnit + dyUnit;
-        const S = num / R;
-        if (Math.abs(S) > 1) {
-          return { status: 'out_of_range', S, R, num, phiW, phiH };
-        }
-        const asinS = Math.asin(S);
-        const highRad = (Math.PI - asinS + phiW + phiH) / 2;
-        const lowRad = (asinS + phiW + phiH) / 2;
-        const highDeg = highRad * 180 / Math.PI;
-        const lowDeg = lowRad * 180 / Math.PI;
-        return {
-          status: highDeg > 90 ? 'backshot' : 'ok',
-          S, R, num, phiW, phiH,
-          phiWDeg: phiW * 180 / Math.PI,
-          phiHDeg: phiH * 180 / Math.PI,
-          asinDeg: asinS * 180 / Math.PI,
-          highDeg,
-          lowDeg
-        };
-      }
-
       function calculateBallisticInfo(u) {
         const enemy = findNearestEnemy(u);
         if (!enemy) return null;
@@ -3292,67 +3246,60 @@
         const pivotX = u.x;
         const pivotY = u.y - 11 + hoverOff;
 
-        const rawDx0 = targetX - pivotX;
-        const forwardDx = rawDx0 * u.facing;
+        const rawDx = targetX - pivotX;
+        const forwardDx = rawDx * u.facing;
         const calcFacing = forwardDx >= 0 ? u.facing : -u.facing;
-        const windEff = Math.round(state.wind * calcFacing * 100) / 100;
 
-        // 1차 추정 후 고각 포구 위치로 1회 정밀 보정 (조준 중 각도 수치 흔들림 방지!)
-        let dxUnit = Math.abs(rawDx0) / UNIT_PX;
-        let dyUnit = (pivotY - targetY) / UNIT_PX;
-        let sol = solveFullShotAngle(dxUnit, dyUnit, windEff, 100);
+        // 1칸 = 1° (66.66px), 1바람 = 1°
+        const D = Math.abs(rawDx) / PX_PER_DEG;
+        const H = (pivotY - targetY) / PX_PER_DEG; // 상대가 높으면 +, 낮으면 -
+        const W = state.wind * calcFacing;         // 상대 방향 순풍 +, 반대 역풍 -
 
-        if (sol.status === 'ok' || sol.status === 'backshot') {
-          const effAngle = sol.status === 'backshot' ? (180 - sol.highDeg) : sol.highDeg;
-          const effFacing = sol.status === 'backshot' ? -calcFacing : calcFacing;
-          const m = getMuzzlePos(u, effAngle, effFacing);
-          dxUnit = Math.abs(targetX - m.x) / UNIT_PX;
-          dyUnit = (m.y - targetY) / UNIT_PX;
-          sol = solveFullShotAngle(dxUnit, dyUnit, windEff, 100);
-        }
+        // 1) 포트리스 초간단 평지 암산: 90 - D + W
+        const simpleDeg = 90 - D + W;
+        // 2) 고저차(H)까지 반영한 사칙연산 암산: 90 - D + W - (D + W) * H / 60
+        const heightAdj = ((D + W) * H) / 60;
+        const highDeg = simpleDeg - heightAdj;
 
-        let status = sol.status;
-        if (status === 'ok' && forwardDx < 0) status = 'turn';
+        let status = 'ok';
+        if (highDeg > 90) status = 'backshot';
+        else if (highDeg < 45) status = 'low_limit';
+        else if (forwardDx < 0) status = 'turn';
 
         return {
           enemy,
-          rawDx: rawDx0,
+          rawDx,
           forwardDx,
-          dxUnit,
-          dyUnit,
-          wind: state.wind,
-          windEff,
-          status,
-          ...sol
+          D,
+          H,
+          W,
+          simpleDeg,
+          heightAdj,
+          highDeg,
+          status
         };
       }
 
       function buildOrigFormulaHtml() {
         return `
-          <span><b>θ<sub>고각</sub></b> = 90° − ½·arcsin</span>
-          <span>(</span>
+          <span><b>θ</b> = 90° − <span class="mv-dx">D</span> + <span class="mv-aw">W</span> −</span>
           <span class="frac">
-            <span class="frac-top">(<span class="mv-dx">Δx</span>+<span class="mv-aw">W</span><span class="mv-dy">Δy</span>)²/10000 − <span class="mv-aw">W</span><span class="mv-dx">Δx</span> + <span class="mv-dy">Δy</span></span>
-            <span class="frac-bot">
-              <span class="sqrt-box"><span class="sqrt-rad">√</span><span class="sqrt-body">(<span class="mv-dx">Δx</span>²+<span class="mv-dy">Δy</span>²)(1+<span class="mv-aw">W</span>²)</span></span>
-            </span>
-          </span>
-          <span>) + ½(arctan<span class="mv-aw">W</span> + arctan<span class="frac"><span class="frac-top"><span class="mv-dy">Δy</span></span><span class="frac-bot"><span class="mv-dx">Δx</span></span></span>)</span>`;
+            <span class="frac-top">(<span class="mv-dx">D</span> + <span class="mv-aw">W</span>) × <span class="mv-dy">H</span></span>
+            <span class="frac-bot">60</span>
+          </span>`;
       }
 
       function buildCurrentFormulaHtml(info) {
-        const dxR = Math.round(info.dxUnit);
-        const dyR = Math.round(info.dyUnit);
-        const dyFmt = dyR < 0 ? `(${dyR})` : `${dyR}`;
-        const wNum = info.windEff.toFixed(2);
-        const wFmt = info.windEff < 0 ? `(${wNum})` : `${wNum}`;
+        const dStr = info.D.toFixed(1);
+        const hStr = info.H.toFixed(1);
+        const hFmt = info.H < 0 ? `(${hStr})` : hStr;
+        const wStr = String(info.W);
+        const wSign = info.W >= 0 ? `+ <span class="mv-aw">${wStr}</span>` : `− <span class="mv-aw">${Math.abs(info.W)}</span>`;
+        const dwSum = (info.D + info.W).toFixed(1);
+        const dwFmt = (info.D + info.W) < 0 ? `(${dwSum})` : dwSum;
 
         let resultHtml = '';
-        if (info.status === 'out_of_range') {
-          resultHtml = `<span>= <b style="color:#fb923c;">사거리 초과 (접근 필요)</b></span>`;
-        } else if (info.status === 'too_close') {
-          resultHtml = `<span>= <b class="mv-res">90.0°</b></span>`;
-        } else if (info.status === 'backshot') {
+        if (info.status === 'backshot') {
           const backAng = (180 - info.highDeg).toFixed(1);
           resultHtml = `<span>= <b class="mv-res">${info.highDeg.toFixed(1)}°</b> <small style="color:#fb923c;">(뒤돌아 백샷 ${backAng}°)</small></span>`;
         } else if (info.status === 'turn') {
@@ -3362,15 +3309,11 @@
         }
 
         return `
-          <span><b>θ</b> = 90° − ½·arcsin</span>
-          <span>(</span>
+          <span><b>θ</b> = 90 − <span class="mv-dx">${dStr}</span> ${wSign} −</span>
           <span class="frac">
-            <span class="frac-top">(<span class="mv-dx">${dxR}</span>+<span class="mv-aw">${wFmt}</span>·<span class="mv-dy">${dyFmt}</span>)²/10000 − <span class="mv-aw">${wFmt}</span>·<span class="mv-dx">${dxR}</span> + <span class="mv-dy">${dyFmt}</span></span>
-            <span class="frac-bot">
-              <span class="sqrt-box"><span class="sqrt-rad">√</span><span class="sqrt-body">(<span class="mv-dx">${dxR}</span>²+<span class="mv-dy">${dyFmt}</span>²)(1+<span class="mv-aw">${wFmt}</span>²)</span></span>
-            </span>
+            <span class="frac-top">${dwFmt} × <span class="mv-dy">${hFmt}</span></span>
+            <span class="frac-bot">60</span>
           </span>
-          <span>) + ½(arctan<span class="mv-aw">${wFmt}</span> + arctan<span class="frac"><span class="frac-top"><span class="mv-dy">${dyFmt}</span></span><span class="frac-bot"><span class="mv-dx">${dxR}</span></span></span>)</span>
           ${resultHtml}`;
       }
 
@@ -3390,41 +3333,29 @@
 
         const dirLabel = info.rawDx >= 0 ? '우' : '좌';
         document.getElementById('balTarget').textContent = `${info.enemy.name}`;
-        document.getElementById('balDx').textContent = `${Math.round(info.dxUnit)}(${dirLabel})`;
-        document.getElementById('balDy').textContent = `${info.dyUnit >= 0 ? '+' : ''}${Math.round(info.dyUnit)}`;
+        document.getElementById('balDx').textContent = `${info.D.toFixed(1)}칸(${dirLabel})`;
+        document.getElementById('balDy').textContent = `${info.H >= 0 ? '+' : ''}${info.H.toFixed(1)}칸`;
 
-        let windTxt = '0.00(무풍)';
-        if (Math.abs(info.windEff) > 0.001) {
-          windTxt = `${info.windEff > 0 ? '+' : ''}${info.windEff.toFixed(2)}(${info.windEff > 0 ? '순풍' : '역풍'})`;
+        let windTxt = '0(무풍)';
+        if (info.W !== 0) {
+          windTxt = `${info.W > 0 ? '+' : ''}${info.W}(${info.W > 0 ? '순풍' : '역풍'})`;
         }
         document.getElementById('balWind').textContent = windTxt;
 
         const chip = document.getElementById('balAngleChip');
         const highEl = document.getElementById('balHighAngle');
-        const lowEl = document.getElementById('balLowAngle');
 
-        if (info.status === 'out_of_range') {
-          chip.className = 'bal-chip warn';
-          highEl.textContent = '사거리 초과 (이동 필요)';
-          lowEl.textContent = '-';
-        } else if (info.status === 'too_close') {
-          chip.className = 'bal-chip hit';
-          highEl.textContent = '90.0°';
-          lowEl.textContent = '-';
-        } else if (info.status === 'backshot') {
+        if (info.status === 'backshot') {
           chip.className = 'bal-chip warn';
           const backDir = info.rawDx >= 0 ? '◀좌' : '▶우';
           highEl.textContent = `백샷 ${backDir} ${(180 - info.highDeg).toFixed(1)}°`;
-          lowEl.textContent = `${info.lowDeg.toFixed(1)}°`;
         } else if (info.status === 'turn') {
           chip.className = 'bal-chip warn';
           const turnDir = info.rawDx >= 0 ? '▶우' : '◀좌';
           highEl.textContent = `${turnDir}전환 ${info.highDeg.toFixed(1)}°`;
-          lowEl.textContent = `${info.lowDeg.toFixed(1)}°`;
         } else {
           chip.className = 'bal-chip hit';
           highEl.textContent = `${info.highDeg.toFixed(1)}°`;
-          lowEl.textContent = `${info.lowDeg.toFixed(1)}°`;
         }
 
         document.getElementById('balFormulaLines').innerHTML = `
@@ -3437,10 +3368,10 @@
             <div class="math-expr num">${buildCurrentFormulaHtml(info)}</div>
           </div>
           <div class="bal-explain-mini">
-            <span><b class="mv-dx">Δx</b> 가로거리</span>
-            <span><b class="mv-dy">Δy</b> 높이차(+위/−아래)</span>
-            <span><b class="mv-aw">W</b> 바람(+순풍/−역풍)</span>
-            <span style="color:#94a3b8;">· <b>P=100 풀샷</b> 기준 (Space/FIRE 끝까지 누르면 자동 100 발사)</span>
+            <span><b class="mv-dx">D</b> 거리칸(1칸=1°)</span>
+            <span><b class="mv-aw">W</b> 바람(1바람=1°, +순풍/−역풍)</span>
+            <span><b class="mv-dy">H</b> 높이칸(+위/−아래)</span>
+            <span style="color:#94a3b8;">· 평지엔 그냥 <b>90 − D + W</b> 암산 후 <b>100 풀샷!</b></span>
           </div>`;
 
         if (!document.getElementById('formulaModal').classList.contains('hidden')) {
@@ -3460,36 +3391,23 @@
 
         document.getElementById('guideCurrEq').innerHTML = buildCurrentFormulaHtml(info);
         const sumEl = document.getElementById('guideCurrSummary');
-        if (info.status === 'ok') {
-          sumEl.innerHTML = `👉 지금 각도를 <b>${info.highDeg.toFixed(1)}°</b>(고각) 또는 <b>${info.lowDeg.toFixed(1)}°</b>(저각)에 맞추고 <b>풀파워(100)</b>로 발사하면 <b>${escapeHtml(info.enemy.name)}</b>에게 정통으로 명중합니다!`;
-        } else if (info.status === 'backshot') {
-          sumEl.innerHTML = `👉 순풍이 아주 강해 고각 해가 <b>${info.highDeg.toFixed(1)}°(&gt;90°)</b>입니다! <b>반대 방향을 보고 ${(180 - info.highDeg).toFixed(1)}° 풀샷(백샷)</b>하거나, 정면 <b>저각 ${info.lowDeg.toFixed(1)}° 풀샷</b>으로 명중시킬 수 있습니다!`;
-        } else if (info.status === 'out_of_range') {
-          sumEl.innerHTML = `⚠️ 역풍이나 거리 때문에 풀파워(100) 최대 사거리를 넘었습니다(|S| = ${Math.abs(info.S).toFixed(2)} &gt; 1). 상대에게 이동하거나 🍃 무풍장치 아이템을 사용해 보세요!`;
+        if (info.status === 'backshot') {
+          sumEl.innerHTML = `👉 순풍이 강해 계산값이 <b>${info.highDeg.toFixed(1)}°(&gt;90°)</b>입니다! <b>반대 방향으로 돌아서 ${(180 - info.highDeg).toFixed(1)}° 풀샷(백샷)</b>하면 명중합니다!`;
+        } else if (info.status === 'turn') {
+          sumEl.innerHTML = `👉 상대 쪽으로 방향을 돌린 뒤 각도 <b>${info.highDeg.toFixed(1)}°</b>에 맞춰 <b>100 풀샷</b>하면 명중합니다!`;
         } else {
-          sumEl.innerHTML = `👉 상대 방향으로 전환 후 <b>${(info.highDeg || 90).toFixed(1)}°</b> 풀샷으로 명중합니다!`;
+          sumEl.innerHTML = `👉 지금 각도를 <b>${info.highDeg.toFixed(1)}°</b>에 맞추고 Space/FIRE를 끝까지 눌러 <b>100 풀샷</b>하면 <b>${escapeHtml(info.enemy.name)}</b>에게 명중합니다! (평지 단순 암산 90−D+W = <b>${info.simpleDeg.toFixed(1)}°</b>)`;
         }
 
-        const wFlow = Math.abs(info.windEff) < 0.001 ? '무풍' : (info.windEff > 0 ? '순풍 · 각도 ↑' : '역풍 · 각도 ↓');
+        const wFlow = info.W === 0 ? '무풍' : (info.W > 0 ? '순풍 · 각도 올리기(+)' : '역풍 · 각도 내리기(−)');
         document.getElementById('guideVarTbody').innerHTML = `
-          <tr><td><b class="mv-dx">Δx</b></td><td><b>${Math.round(info.dxUnit)}</b></td><td>내 포구에서 상대(${escapeHtml(info.enemy.name)}) 중심까지의 가로 거리</td></tr>
-          <tr><td><b class="mv-dy">Δy</b></td><td><b>${info.dyUnit >= 0 ? '+' : ''}${Math.round(info.dyUnit)}</b></td><td>상대와의 높이 차 (상대가 나보다 높으면 <b>+</b>, 낮으면 <b>−</b>)</td></tr>
-          <tr><td><b class="mv-aw">W</b></td><td><b>${info.windEff > 0 ? '+' : ''}${info.windEff.toFixed(2)}</b></td><td>상단 바람가속도 (상대 방향 <b>+순풍</b>, 반대 <b>−역풍</b> · <i>${wFlow}</i>)</td></tr>
+          <tr><td><b class="mv-dx">D</b></td><td><b>${info.D.toFixed(1)} 칸</b></td><td>상대(${escapeHtml(info.enemy.name)})까지의 가로 거리 (맵 전체 폭 = 15칸, <b>1칸 = 1°</b>)</td></tr>
+          <tr><td><b class="mv-aw">W</b></td><td><b>${info.W > 0 ? '+' : ''}${info.W}</b></td><td>상단 바람 숫자 (<b>1바람 = 1°</b> · <i>${wFlow}</i>)</td></tr>
+          <tr><td><b class="mv-dy">H</b></td><td><b>${info.H >= 0 ? '+' : ''}${info.H.toFixed(1)} 칸</b></td><td>상대와의 높이 차 (상대가 나보다 높으면 <b>+</b>, 낮으면 <b>−</b>)</td></tr>
         `;
 
-        const approxDistDeg = (info.dxUnit / 20000) * (180 / Math.PI);
-        const approxWindDeg = info.windEff * (180 / Math.PI);
-        const approxAng = 90 - approxDistDeg + approxWindDeg;
-        document.getElementById('guideApproxLine').innerHTML =
-          `💡 <b>현재 상태 포트리스식 암산 근사 (평지 기준):</b> 90° − 거리(${approxDistDeg.toFixed(1)}°) ${approxWindDeg >= 0 ? '+' : '−'} 바람(${Math.abs(approxWindDeg).toFixed(1)}°) ≈ <b>${approxAng.toFixed(1)}°</b>`;
-
-        document.getElementById('guideStep3Live').textContent = (info.S !== undefined && info.R !== undefined)
-          ? `▶ 현재 계산값: R = ${info.R.toFixed(0)}, S = ${info.S.toFixed(3)}, 바람각 arctan(W) = ${info.phiWDeg.toFixed(1)}°, 고저각 arctan(Δy/Δx) = ${info.phiHDeg.toFixed(1)}°`
-          : '';
-
-        document.getElementById('guideStep4Live').textContent = (info.highDeg !== undefined)
-          ? `▶ 현재 최종 해: 고각 풀샷 θ = ${info.highDeg.toFixed(1)}°  /  저각 풀샷 θ = ${info.lowDeg.toFixed(1)}°`
-          : '▶ 사거리 안으로 접근하면 정확한 고각·저각 해가 표시됩니다.';
+        document.getElementById('guideStep3Live').textContent =
+          `▶ 현재 상태 1초 암산: 평지 기준 90 − ${info.D.toFixed(1)} ${info.W >= 0 ? '+' : '−'} ${Math.abs(info.W)} = ${info.simpleDeg.toFixed(1)}°  →  고저차 보정(${info.heightAdj >= 0 ? '−' : '+'}${Math.abs(info.heightAdj).toFixed(1)}°) 적용 = ${info.highDeg.toFixed(1)}°`;
       }
 
       /* ========================
@@ -3523,7 +3441,7 @@
         const wVal = document.getElementById('windVal');
         const wFill = document.getElementById('windBarFill');
         const absW = Math.abs(state.wind);
-        wVal.textContent = `${state.wind > 0 ? '+' : state.wind < 0 ? '-' : ''}${absW.toFixed(2)}`;
+        wVal.textContent = `${state.wind > 0 ? '+' : state.wind < 0 ? '-' : ''}${absW}`;
         if (state.wind > 0) {
           wArrow.textContent = '→';
           wFill.style.left = '50%';
@@ -3662,7 +3580,7 @@
         } else if (id === 'windzero') {
           state.wind = 0;
           addPopup(u.x, u.y - 30, '🍃 무풍!', '#86efac');
-          showToast(`${u.name}: 🍃 무풍장치 작동! 바람이 0.00이 됩니다`, 1500);
+          showToast(`${u.name}: 🍃 무풍장치 작동! 바람이 0이 됩니다`, 1500);
         } else if (id === 'fuel') {
           u.fuel = 100;
           u.buffTurbo = true;
@@ -4007,7 +3925,7 @@
             let vx = Math.cos(muzzle.rad) * speed;
             let vy = Math.sin(muzzle.rad) * speed;
 
-            for (let step = 0; step < 340; step++) {
+            for (let step = 0; step < 420; step++) {
               vx += 0.5 * ax; vy += 0.5 * ay;
               px += vx; py += vy;
               vx += 0.5 * ax; vy += 0.5 * ay;
@@ -4067,7 +3985,7 @@
 
       function updatePhysics(dt) {
         state.clouds.forEach((c) => {
-          c.x += (c.speed + state.wind * 0.9);
+          c.x += (c.speed + state.wind * 0.035);
           if (c.x > WORLD_W + 90) c.x = -90;
           if (c.x < -90) c.x = WORLD_W + 90;
         });
@@ -4737,7 +4655,7 @@
           ctx.closePath(); ctx.fill();
           ctx.font = '700 9.5px sans-serif';
           ctx.textAlign = 'center';
-          ctx.fillText(`↑${Math.abs(Math.round(p.y / UNIT_PX))}`, p.x, 24);
+          ctx.fillText(`↑${Math.abs(p.y / PX_PER_DEG).toFixed(1)}칸`, p.x, 24);
           return;
         }
 
