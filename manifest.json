@@ -1,0 +1,19 @@
+{
+  "name": "아틸러리 기어 (Artillery Gear)",
+  "short_name": "아틸러리 기어",
+  "description": "바람과 각도를 계산해 포격하는 모바일·태블릿 최적화 2D 턴제 포격 슈팅 게임",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0f172a",
+  "theme_color": "#0f172a",
+  "icons": [
+    {
+      "src": "./icon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

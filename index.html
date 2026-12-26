@@ -1,0 +1,2491 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="아틸러리 기어" />
+  <title>아틸러리 기어 (Artillery Gear)</title>
+
+  <link rel="icon" href="./icon.ico" sizes="any" />
+  <link rel="icon" type="image/png" href="./icon.png" />
+  <link rel="apple-touch-icon" href="./icon.png" />
+  <link rel="manifest" href="./manifest.json" />
+
+  <style>
+    :root {
+      --bg: #0f172a;
+      --panel: #1e293b;
+      --panel-dark: #111827;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --danger: #ef4444;
+      --warn: #f59e0b;
+      --ok: #22c55e;
+      --od: #a855f7;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+      touch-action: none;
+      overscroll-behavior: none;
+    }
+
+    #app {
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      height: 100dvh;
+      padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+      overflow: hidden;
+    }
+
+    /* 상단 HUD */
+    .hud-top {
+      flex: 0 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 6px 10px;
+      background: rgba(15, 23, 42, 0.96);
+      border-bottom: 1px solid var(--border);
+      min-height: 44px;
+      z-index: 10;
+    }
+
+    .hud-left, .hud-center, .hud-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 8px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    .badge.p1 { border-color: #38bdf8; color: #7dd3fc; }
+    .badge.p2 { border-color: #f87171; color: #fca5a5; }
+    .badge.day { border-color: #fbbf24; color: #fde68a; }
+    .badge.night { border-color: #818cf8; color: #c7d2fe; background: #1e1b4b; }
+
+    .wind-box {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 8px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .wind-bar-wrap {
+      width: 54px;
+      height: 8px;
+      background: #0f172a;
+      border-radius: 4px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .wind-bar-center {
+      position: absolute;
+      left: 50%;
+      top: 0;
+      bottom: 0;
+      width: 1px;
+      background: #64748b;
+    }
+
+    .wind-bar-fill {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      background: #38bdf8;
+      border-radius: 2px;
+      transition: all 0.25s ease;
+    }
+
+    .icon-btn {
+      background: var(--panel);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 5px 9px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      white-space: nowrap;
+    }
+
+    .icon-btn:active { transform: scale(0.95); }
+    .icon-btn.install-btn {
+      background: linear-gradient(135deg, #0284c7, #2563eb);
+      border-color: #38bdf8;
+      display: none;
+    }
+
+    /* 캔버스 전장 영역 */
+    .stage-wrap {
+      flex: 1 1 auto;
+      min-height: 0;
+      position: relative;
+      width: 100%;
+      overflow: hidden;
+      background: #0b1120;
+    }
+
+    #gameCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    .banner-toast {
+      position: absolute;
+      top: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(15, 23, 42, 0.86);
+      border: 1px solid rgba(148, 163, 184, 0.4);
+      padding: 5px 14px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #f8fafc;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.25s ease;
+      white-space: nowrap;
+      z-index: 5;
+    }
+
+    .banner-toast.show { opacity: 1; }
+
+    /* 하단 컨트롤 패널 */
+    .controls {
+      flex: 0 0 auto;
+      background: var(--panel-dark);
+      border-top: 1px solid var(--border);
+      padding: 8px 10px;
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      gap: 10px;
+      align-items: center;
+      z-index: 10;
+    }
+
+    /* 좌측 이동/각도 패드 */
+    .pad-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 40px);
+      grid-template-rows: repeat(2, 38px);
+      gap: 4px;
+      align-items: center;
+      justify-items: center;
+    }
+
+    .ctrl-btn {
+      width: 100%;
+      height: 100%;
+      background: var(--panel);
+      color: var(--text);
+      border: 1px solid #475569;
+      border-radius: 8px;
+      font-size: 15px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      touch-action: none;
+    }
+
+    .ctrl-btn:active, .ctrl-btn.pressed {
+      background: #334155;
+      border-color: var(--accent);
+      transform: scale(0.95);
+    }
+
+    .pad-up { grid-column: 2; grid-row: 1; }
+    .pad-left { grid-column: 1; grid-row: 2; }
+    .pad-down { grid-column: 2; grid-row: 2; }
+    .pad-right { grid-column: 3; grid-row: 2; }
+
+    .angle-chip {
+      grid-column: 1 / span 1;
+      grid-row: 1;
+      font-size: 11px;
+      font-weight: 800;
+      color: #fde047;
+      text-align: center;
+      line-height: 1.1;
+    }
+
+    /* 중앙 게이지 + 무기 + 아이템 */
+    .center-deck {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      min-width: 0;
+    }
+
+    .meters-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .mini-meter {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      min-width: 0;
+    }
+
+    .mini-bar {
+      flex: 1;
+      height: 7px;
+      background: #0f172a;
+      border-radius: 4px;
+      overflow: hidden;
+      border: 1px solid #334155;
+    }
+
+    .mini-fill {
+      height: 100%;
+      transition: width 0.15s ease;
+    }
+
+    .fuel-fill { background: linear-gradient(90deg, #eab308, #facc15); }
+    .od-fill { background: linear-gradient(90deg, #7e22ce, #c084fc); }
+
+    /* 파워 게이지 */
+    .power-wrap {
+      position: relative;
+      height: 18px;
+      background: #0f172a;
+      border: 1px solid #475569;
+      border-radius: 6px;
+      overflow: hidden;
+    }
+
+    .power-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #22c55e 0%, #eab308 55%, #ef4444 100%);
+    }
+
+    .power-prev {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 3px;
+      background: #ffffff;
+      box-shadow: 0 0 6px #fff;
+      display: none;
+      z-index: 2;
+    }
+
+    .power-label {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 6px;
+      font-size: 11px;
+      font-weight: 800;
+      text-shadow: 0 1px 2px #000;
+      pointer-events: none;
+      z-index: 3;
+    }
+
+    /* 무기 & 아이템 줄 */
+    .weapons-row {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-wrap: nowrap;
+    }
+
+    .w-btn, .i-btn {
+      flex: 1;
+      min-width: 0;
+      padding: 5px 4px;
+      border-radius: 7px;
+      border: 1px solid #475569;
+      background: var(--panel);
+      color: var(--text);
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      text-align: center;
+    }
+
+    .w-btn.active {
+      background: #0369a1;
+      border-color: #38bdf8;
+      box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.5);
+    }
+
+    .w-btn.od-ready {
+      border-color: #c084fc;
+      background: #4c1d95;
+      color: #f3e8ff;
+      animation: odPulse 1.2s infinite;
+    }
+
+    .w-btn.od-ready.active {
+      background: #7e22ce;
+      border-color: #f0abfc;
+    }
+
+    .w-btn:disabled, .i-btn:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+      animation: none;
+    }
+
+    .i-btn {
+      flex: 0 0 auto;
+      padding: 5px 7px;
+      background: #172554;
+      border-color: #3b82f6;
+    }
+
+    .i-btn.active {
+      background: #16a34a;
+      border-color: #86efac;
+    }
+
+    @keyframes odPulse {
+      0%, 100% { box-shadow: 0 0 4px rgba(192, 132, 252, 0.4); }
+      50% { box-shadow: 0 0 12px rgba(192, 132, 252, 0.95); }
+    }
+
+    /* 우측 발사 버튼 */
+    .fire-btn {
+      width: 76px;
+      height: 76px;
+      border-radius: 50%;
+      border: 3px solid #fca5a5;
+      background: radial-gradient(circle at 35% 30%, #f87171, #dc2626 65%, #991b1b);
+      color: #fff;
+      font-size: 14px;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 4px 14px rgba(239, 68, 68, 0.45);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      line-height: 1.1;
+      touch-action: none;
+    }
+
+    .fire-btn span.sub {
+      font-size: 9px;
+      font-weight: 700;
+      opacity: 0.9;
+      margin-top: 2px;
+    }
+
+    .fire-btn:active, .fire-btn.charging {
+      transform: scale(0.94);
+      background: radial-gradient(circle at 35% 30%, #fde047, #f97316 65%, #c2410c);
+      border-color: #fef08a;
+      box-shadow: 0 0 20px rgba(251, 146, 60, 0.85);
+    }
+
+    .fire-btn:disabled {
+      opacity: 0.4;
+      filter: grayscale(0.7);
+      cursor: not-allowed;
+    }
+
+    /* 모달 공통 */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.82);
+      backdrop-filter: blur(4px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+      z-index: 50;
+    }
+
+    .modal-backdrop.hidden { display: none; }
+
+    .modal-card {
+      width: 100%;
+      max-width: 520px;
+      max-height: 92dvh;
+      overflow-y: auto;
+      background: #1e293b;
+      border: 1px solid #475569;
+      border-radius: 16px;
+      padding: 16px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+    }
+
+    .modal-title {
+      margin: 0 0 4px;
+      font-size: 20px;
+      font-weight: 900;
+      color: #38bdf8;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .modal-sub {
+      margin: 0 0 12px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .section-label {
+      font-size: 12px;
+      font-weight: 800;
+      color: #cbd5e1;
+      margin: 10px 0 6px;
+    }
+
+    .option-row {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .opt-btn {
+      flex: 1;
+      min-width: 72px;
+      padding: 8px 6px;
+      border-radius: 10px;
+      border: 1px solid #475569;
+      background: #0f172a;
+      color: #cbd5e1;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+    }
+
+    .opt-btn.selected {
+      background: #0284c7;
+      border-color: #7dd3fc;
+      color: #fff;
+    }
+
+    .gear-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px;
+    }
+
+    .gear-card {
+      padding: 8px;
+      border-radius: 10px;
+      border: 1px solid #475569;
+      background: #0f172a;
+      text-align: left;
+      cursor: pointer;
+      color: var(--text);
+    }
+
+    .gear-card.selected {
+      border-color: #38bdf8;
+      background: #0c4a6e;
+    }
+
+    .gear-card.p2-selected {
+      border-color: #f87171;
+      background: #7f1d1d;
+    }
+
+    .gear-name {
+      font-size: 13px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .gear-desc {
+      font-size: 10.5px;
+      color: #cbd5e1;
+      margin-top: 3px;
+      line-height: 1.3;
+    }
+
+    .primary-btn {
+      width: 100%;
+      margin-top: 14px;
+      padding: 12px;
+      border: none;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #0ea5e9, #2563eb);
+      color: #fff;
+      font-size: 15px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+
+    .primary-btn:active { transform: scale(0.98); }
+
+    .secondary-btn {
+      width: 100%;
+      margin-top: 8px;
+      padding: 10px;
+      border: 1px solid #475569;
+      border-radius: 12px;
+      background: #0f172a;
+      color: #e2e8f0;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* 스마트폰 세로 화면 최적화 */
+    @media (max-width: 600px) {
+      .hud-top { padding: 5px 6px; gap: 4px; min-height: 40px; }
+      .badge, .wind-box, .icon-btn { font-size: 11px; padding: 4px 6px; }
+      .wind-bar-wrap { width: 38px; }
+      .controls {
+        padding: 6px 6px;
+        gap: 6px;
+        grid-template-columns: auto 1fr auto;
+      }
+      .pad-grid {
+        grid-template-columns: repeat(3, 34px);
+        grid-template-rows: repeat(2, 34px);
+        gap: 3px;
+      }
+      .ctrl-btn { font-size: 13px; }
+      .fire-btn { width: 64px; height: 64px; font-size: 13px; }
+      .w-btn { font-size: 10px; padding: 5px 2px; }
+      .i-btn { font-size: 10px; padding: 5px 5px; }
+    }
+
+    /* 스마트폰 가로 화면(낮은 높이) 최적화 */
+    @media (max-height: 500px) {
+      .hud-top { min-height: 34px; padding: 3px 8px; }
+      .badge, .wind-box, .icon-btn { font-size: 11px; padding: 2px 6px; }
+      .controls { padding: 4px 8px; gap: 8px; }
+      .pad-grid {
+        grid-template-columns: repeat(3, 34px);
+        grid-template-rows: repeat(2, 30px);
+        gap: 3px;
+      }
+      .center-deck { gap: 3px; }
+      .power-wrap { height: 15px; }
+      .w-btn, .i-btn { padding: 3px 4px; font-size: 10.5px; }
+      .fire-btn { width: 60px; height: 60px; font-size: 12px; }
+    }
+  </style>
+</head>
+<body>
+  <div id="app">
+    <!-- 상단 HUD -->
+    <header class="hud-top">
+      <div class="hud-left">
+        <div id="turnBadge" class="badge p1">P1 차례</div>
+        <div id="dayNightBadge" class="badge day">☀️ 낮</div>
+      </div>
+
+      <div class="hud-center">
+        <div class="wind-box" title="바람 방향과 세기">
+          <span id="windArrow">•</span>
+          <div class="wind-bar-wrap">
+            <div class="wind-bar-center"></div>
+            <div id="windBarFill" class="wind-bar-fill"></div>
+          </div>
+          <span id="windVal">0</span>
+        </div>
+      </div>
+
+      <div class="hud-right">
+        <button id="btnInstall" class="icon-btn install-btn" type="button">📲 설치</button>
+        <button id="btnSound" class="icon-btn" type="button" aria-label="효과음 토글">🔊</button>
+        <button id="btnMenu" class="icon-btn" type="button">⚙️ 메뉴</button>
+      </div>
+    </header>
+
+    <!-- 전장 캔버스 -->
+    <main id="stageWrap" class="stage-wrap">
+      <canvas id="gameCanvas"></canvas>
+      <div id="bannerToast" class="banner-toast"></div>
+    </main>
+
+    <!-- 하단 컨트롤 -->
+    <footer class="controls">
+      <!-- 이동 & 각도 -->
+      <div class="pad-grid">
+        <div id="angleReadout" class="angle-chip">45°</div>
+        <button id="btnAngUp" class="ctrl-btn pad-up" type="button" aria-label="각도 올리기">▲</button>
+        <button id="btnLeft" class="ctrl-btn pad-left" type="button" aria-label="왼쪽 이동">◀</button>
+        <button id="btnAngDown" class="ctrl-btn pad-down" type="button" aria-label="각도 내리기">▼</button>
+        <button id="btnRight" class="ctrl-btn pad-right" type="button" aria-label="오른쪽 이동">▶</button>
+      </div>
+
+      <!-- 게이지, 무기, 아이템 -->
+      <div class="center-deck">
+        <div class="meters-row">
+          <div class="mini-meter">
+            <span>⛽</span>
+            <div class="mini-bar"><div id="fuelFill" class="mini-fill fuel-fill" style="width:100%"></div></div>
+          </div>
+          <div class="mini-meter">
+            <span>⚡OD</span>
+            <div class="mini-bar"><div id="odFill" class="mini-fill od-fill" style="width:0%"></div></div>
+            <span id="odPct" style="min-width:28px;text-align:right;color:#d8b4fe;">0%</span>
+          </div>
+        </div>
+
+        <div class="power-wrap">
+          <div id="powerFill" class="power-fill"></div>
+          <div id="powerPrev" class="power-prev"></div>
+          <div class="power-label">
+            <span>POWER</span>
+            <span id="powerText">0%</span>
+          </div>
+        </div>
+
+        <div class="weapons-row">
+          <button id="wBtn0" class="w-btn active" type="button">1 일반탄</button>
+          <button id="wBtn1" class="w-btn" type="button">2 특수탄</button>
+          <button id="wBtn2" class="w-btn" type="button" disabled>3 OD</button>
+          <button id="itemDouble" class="i-btn" type="button" title="이번 턴 2연발">×2</button>
+          <button id="itemPower" class="i-btn" type="button" title="공격력 +30%">🔥</button>
+          <button id="itemHeal" class="i-btn" type="button" title="HP +25 즉시 회복">✚</button>
+        </div>
+      </div>
+
+      <!-- 발사 버튼 -->
+      <button id="btnFire" class="fire-btn" type="button">
+        <span>FIRE</span>
+        <span class="sub">꾹 누르기</span>
+      </button>
+    </footer>
+  </div>
+
+  <!-- 게임 설정 / 시작 모달 -->
+  <div id="setupModal" class="modal-backdrop">
+    <div class="modal-card">
+      <div class="modal-title">
+        <span>⚔️ 아틸러리 기어</span>
+        <button id="btnInstallModal" class="icon-btn install-btn" type="button">📲 앱 설치</button>
+      </div>
+      <p class="modal-sub">바람과 각도를 계산해 포격하거나 지형을 무너뜨려 번지시키세요. (밤에는 공격력 +10%, 이동효율 -10%)</p>
+
+      <div class="section-label">게임 모드</div>
+      <div class="option-row" id="modeOpts">
+        <button class="opt-btn selected" data-mode="ai" type="button">🤖 1P vs AI</button>
+        <button class="opt-btn" data-mode="pvp" type="button">👥 2P 로컬 대전</button>
+      </div>
+
+      <div id="diffWrap">
+        <div class="section-label">AI 난이도</div>
+        <div class="option-row" id="diffOpts">
+          <button class="opt-btn" data-diff="easy" type="button">쉬움</button>
+          <button class="opt-btn selected" data-diff="normal" type="button">보통</button>
+          <button class="opt-btn" data-diff="hard" type="button">어려움</button>
+        </div>
+      </div>
+
+      <div class="section-label">전장 지형</div>
+      <div class="option-row" id="mapOpts">
+        <button class="opt-btn selected" data-map="random" type="button">🎲 랜덤</button>
+        <button class="opt-btn" data-map="hills" type="button">⛰️ 초원 언덕</button>
+        <button class="opt-btn" data-map="canyon" type="button">🌉 협곡 다리</button>
+        <button class="opt-btn" data-map="islands" type="button">🏝️ 쌍둥이 섬</button>
+      </div>
+
+      <div class="section-label">P1 기어 선택 (파란 팀)</div>
+      <div class="gear-grid" id="p1GearGrid"></div>
+
+      <div class="section-label" id="p2GearLabel">AI 기어 선택 (빨간 팀)</div>
+      <div class="gear-grid" id="p2GearGrid"></div>
+
+      <button id="btnStart" class="primary-btn" type="button">전투 시작!</button>
+      <button id="btnResume" class="secondary-btn" type="button" style="display:none;">진행 중인 게임으로 돌아가기</button>
+    </div>
+  </div>
+
+  <!-- 결과 모달 -->
+  <div id="resultModal" class="modal-backdrop hidden">
+    <div class="modal-card" style="text-align:center;">
+      <h2 id="resultTitle" class="modal-title" style="justify-content:center;font-size:24px;">🏆 승리!</h2>
+      <p id="resultSub" class="modal-sub" style="font-size:14px;color:#e2e8f0;margin-top:8px;"></p>
+      <button id="btnRematch" class="primary-btn" type="button">같은 설정으로 다시하기</button>
+      <button id="btnBackSetup" class="secondary-btn" type="button">기어·맵 다시 선택</button>
+    </div>
+  </div>
+
+  <!-- iOS 앱 설치 안내 모달 -->
+  <div id="iosModal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <h2 class="modal-title">📲 아이폰/아이패드 앱 설치</h2>
+      <p class="modal-sub" style="color:#e2e8f0;font-size:13px;line-height:1.6;">
+        1. Safari 하단(또는 상단)의 <strong>공유 버튼(□↑)</strong>을 누르세요.<br />
+        2. 메뉴에서 <strong>「홈 화면에 추가」</strong>를 선택한 뒤 <strong>추가</strong>를 누르면 전체 화면 앱처럼 실행됩니다.
+      </p>
+      <button id="btnCloseIos" class="primary-btn" type="button">확인</button>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      /* ========================
+       * PWA 등록 & 설치 버튼
+       * ======================== */
+      let deferredPrompt = null;
+      const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+      const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
+      const btnInstall = document.getElementById('btnInstall');
+      const btnInstallModal = document.getElementById('btnInstallModal');
+      const iosModal = document.getElementById('iosModal');
+
+      function showInstallButtons(visible) {
+        const d = visible && !isStandalone ? 'inline-flex' : 'none';
+        btnInstall.style.display = d;
+        btnInstallModal.style.display = d;
+      }
+
+      if (isIOS && !isStandalone) {
+        showInstallButtons(true);
+      }
+
+      window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        deferredPrompt = e;
+        showInstallButtons(true);
+      });
+
+      window.addEventListener('appinstalled', () => {
+        deferredPrompt = null;
+        showInstallButtons(false);
+      });
+
+      async function handleInstallClick() {
+        if (deferredPrompt) {
+          deferredPrompt.prompt();
+          await deferredPrompt.userChoice;
+          deferredPrompt = null;
+          showInstallButtons(false);
+        } else if (isIOS) {
+          iosModal.classList.remove('hidden');
+        }
+      }
+
+      btnInstall.addEventListener('click', handleInstallClick);
+      btnInstallModal.addEventListener('click', handleInstallClick);
+      document.getElementById('btnCloseIos').addEventListener('click', () => iosModal.classList.add('hidden'));
+
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () => {
+          navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' })
+            .then((reg) => reg.update().catch(() => {}))
+            .catch(() => {});
+        });
+      }
+
+      /* ========================
+       * 효과음 (Web Audio API)
+       * ======================== */
+      const Sound = (() => {
+        let ctx = null;
+        let enabled = true;
+
+        function ensure() {
+          if (!enabled) return null;
+          if (!ctx) {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (AudioCtx) ctx = new AudioCtx();
+          }
+          if (ctx && ctx.state === 'suspended') ctx.resume().catch(() => {});
+          return ctx;
+        }
+
+        function tone(freq, endFreq, dur, type = 'sine', gainVal = 0.14) {
+          const c = ensure();
+          if (!c) return;
+          const now = c.currentTime;
+          const osc = c.createOscillator();
+          const gain = c.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, now);
+          osc.frequency.exponentialRampToValueAtTime(Math.max(20, endFreq), now + dur);
+          gain.gain.setValueAtTime(gainVal, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+          osc.connect(gain);
+          gain.connect(c.destination);
+          osc.start(now);
+          osc.stop(now + dur);
+        }
+
+        function noise(dur, gainVal = 0.22, lowpass = 600) {
+          const c = ensure();
+          if (!c) return;
+          const bufSize = Math.floor(c.sampleRate * dur);
+          const buf = c.createBuffer(1, bufSize, c.sampleRate);
+          const data = buf.getChannelData(0);
+          for (let i = 0; i < bufSize; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / bufSize);
+          const src = c.createBufferSource();
+          src.buffer = buf;
+          const filter = c.createBiquadFilter();
+          filter.type = 'lowpass';
+          filter.frequency.value = lowpass;
+          const gain = c.createGain();
+          gain.gain.setValueAtTime(gainVal, c.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, c.currentTime + dur);
+          src.connect(filter);
+          filter.connect(gain);
+          gain.connect(c.destination);
+          src.start();
+        }
+
+        return {
+          toggle() {
+            enabled = !enabled;
+            return enabled;
+          },
+          shoot(heavy = false) {
+            tone(heavy ? 180 : 280, 55, heavy ? 0.25 : 0.16, 'sawtooth', heavy ? 0.18 : 0.12);
+            noise(0.12, 0.14, 1200);
+          },
+          explode(big = false) {
+            noise(big ? 0.55 : 0.32, big ? 0.32 : 0.2, big ? 450 : 750);
+            tone(big ? 110 : 150, 28, big ? 0.45 : 0.25, 'triangle', big ? 0.25 : 0.16);
+          },
+          laser() {
+            tone(920, 140, 0.45, 'sawtooth', 0.18);
+            noise(0.3, 0.18, 1800);
+          },
+          heal() {
+            tone(440, 660, 0.14, 'sine', 0.12);
+            setTimeout(() => tone(660, 880, 0.18, 'sine', 0.12), 110);
+          },
+          splash() {
+            noise(0.35, 0.22, 950);
+            tone(240, 70, 0.3, 'sine', 0.15);
+          },
+          win() {
+            [523, 659, 784, 1046].forEach((f, idx) => {
+              setTimeout(() => tone(f, f * 1.01, 0.22, 'triangle', 0.14), idx * 120);
+            });
+          }
+        };
+      })();
+
+      /* ========================
+       * 기어 & 무기 정의
+       * ======================== */
+      const GEARS = [
+        {
+          id: 'fury',
+          name: '캐논 퓨리',
+          icon: '🛡️',
+          desc: '균형형 · 2연발 특수탄 & 메가 버스트',
+          hp: 115,
+          moveSpeed: 1.55,
+          bodyColor: '#38bdf8',
+          trimColor: '#0284c7',
+          weapons: [
+            { name: '일반포', dmg: 26, radius: 30, speedScale: 1.0, windScale: 1.0, count: 1, kind: 'normal', color: '#fef08a' },
+            { name: '더블샷', dmg: 17, radius: 22, speedScale: 1.0, windScale: 1.0, count: 2, kind: 'burst', color: '#7dd3fc' },
+            { name: '메가버스트', dmg: 52, radius: 64, speedScale: 1.0, windScale: 0.85, count: 1, kind: 'mega', color: '#e879f9', isOD: true }
+          ]
+        },
+        {
+          id: 'balrog',
+          name: '발로그',
+          icon: '🌋',
+          desc: '지형 파괴·번지 특화 · 거대 크레이터',
+          hp: 125,
+          moveSpeed: 1.35,
+          bodyColor: '#fb923c',
+          trimColor: '#c2410c',
+          weapons: [
+            { name: '파쇄탄', dmg: 24, radius: 40, speedScale: 0.96, windScale: 1.0, count: 1, kind: 'normal', color: '#fdba74' },
+            { name: '지진탄', dmg: 20, radius: 58, speedScale: 0.95, windScale: 1.05, count: 1, kind: 'quake', color: '#f97316' },
+            { name: '땅굴폭격', dmg: 24, radius: 60, speedScale: 0.98, windScale: 0.9, count: 3, kind: 'burst', color: '#ef4444', isOD: true }
+          ]
+        },
+        {
+          id: 'pyro',
+          name: '파이어 아저',
+          icon: '🔥',
+          desc: '광역 화력 · 3발 확산탄 & 메테오 샤워',
+          hp: 110,
+          moveSpeed: 1.5,
+          bodyColor: '#f43f5e',
+          trimColor: '#9f1239',
+          weapons: [
+            { name: '소이탄', dmg: 28, radius: 32, speedScale: 1.0, windScale: 1.0, count: 1, kind: 'fire', color: '#fb7185' },
+            { name: '3발확산', dmg: 14, radius: 22, speedScale: 1.0, windScale: 1.0, count: 3, kind: 'spread', color: '#facc15' },
+            { name: '메테오', dmg: 17, radius: 32, speedScale: 1.0, windScale: 0.9, count: 1, kind: 'meteor', color: '#fb923c', isOD: true }
+          ]
+        },
+        {
+          id: 'hover',
+          name: '호버 스나이퍼',
+          icon: '🛰️',
+          desc: '바람 저항 강함 · 궤도 수직 레이저 OD',
+          hp: 105,
+          moveSpeed: 1.75,
+          bodyColor: '#a78bfa',
+          trimColor: '#5b21b6',
+          hover: true,
+          weapons: [
+            { name: '고속탄', dmg: 25, radius: 24, speedScale: 1.08, windScale: 0.45, count: 1, kind: 'sniper', color: '#c4b5fd' },
+            { name: '정밀포', dmg: 32, radius: 20, speedScale: 1.12, windScale: 0.35, count: 1, kind: 'sniper', color: '#34d399' },
+            { name: '오비탈빔', dmg: 50, radius: 36, speedScale: 1.06, windScale: 0.4, count: 1, kind: 'orbital', color: '#38bdf8', isOD: true }
+          ]
+        }
+      ];
+
+      /* ========================
+       * 전장 & 물리 상수
+       * ======================== */
+      const WORLD_W = 1000;
+      const WORLD_H = 540;
+      const GRAVITY = 0.25;
+      const MAX_LAUNCH_SPEED = 16.4;
+      const WIND_ACCEL = 0.011;
+      const FIXED_DT = 1 / 60;
+
+      const canvas = document.getElementById('gameCanvas');
+      const ctx = canvas.getContext('2d');
+      const stageWrap = document.getElementById('stageWrap');
+
+      const terrainCanvas = document.createElement('canvas');
+      terrainCanvas.width = WORLD_W;
+      terrainCanvas.height = WORLD_H;
+      const tCtx = terrainCanvas.getContext('2d');
+      let terrainMask = new Uint8Array(WORLD_W * WORLD_H);
+
+      /* ========================
+       * 게임 상태
+       * ======================== */
+      const config = {
+        mode: 'ai',
+        diff: 'normal',
+        map: 'random',
+        p1Gear: 0,
+        p2Gear: 1
+      };
+
+      const state = {
+        running: false,
+        phase: 'idle', // 'aim' | 'firing' | 'settling' | 'ai' | 'gameover'
+        turnIndex: 0,  // 0: P1, 1: P2/AI
+        turnCount: 1,
+        isNight: false,
+        wind: 0,       // -10 ~ +10
+        mapTheme: 'hills',
+        units: [],
+        projectiles: [],
+        particles: [],
+        beams: [],
+        popups: [],
+        stars: [],
+        clouds: [],
+        shake: 0,
+        charging: false,
+        chargeVal: 0,
+        chargeDir: 1,
+        pendingShots: [],
+        settleTimer: 0,
+        aiTimer: 0,
+        aiPlan: null,
+        view: { scale: 1, ox: 0, oy: 0, cw: 1000, ch: 540 }
+      };
+
+      const input = { left: false, right: false, up: false, down: false };
+
+      for (let i = 0; i < 65; i++) {
+        state.stars.push({ x: Math.random(), y: Math.random() * 0.7, r: 0.7 + Math.random() * 1.6, a: 0.4 + Math.random() * 0.6 });
+      }
+      for (let i = 0; i < 6; i++) {
+        state.clouds.push({ x: Math.random() * WORLD_W, y: 40 + Math.random() * 140, w: 65 + Math.random() * 75, speed: 0.1 + Math.random() * 0.15 });
+      }
+
+      /* ========================
+       * 유틸리티 & 지형 엔진
+       * ======================== */
+      function clamp(v, mn, mx) { return Math.max(mn, Math.min(mx, v)); }
+
+      function isSolid(x, y) {
+        const ix = Math.floor(x);
+        const iy = Math.floor(y);
+        if (ix < 0 || ix >= WORLD_W || iy < 0 || iy >= WORLD_H) return false;
+        return terrainMask[iy * WORLD_W + ix] === 1;
+      }
+
+      function generateTerrain(type) {
+        const theme = type === 'random'
+          ? ['hills', 'canyon', 'islands'][Math.floor(Math.random() * 3)]
+          : type;
+        state.mapTheme = theme;
+
+        terrainMask.fill(0);
+        tCtx.clearRect(0, 0, WORLD_W, WORLD_H);
+
+        const heights = new Float32Array(WORLD_W);
+        const seed1 = Math.random() * 6.28;
+        const seed2 = Math.random() * 6.28;
+
+        for (let x = 0; x < WORLD_W; x++) {
+          const nx = x / WORLD_W;
+          let h = 340;
+          if (theme === 'hills') {
+            h = 330
+              + Math.sin(nx * Math.PI * 2.4 + seed1) * 58
+              + Math.sin(nx * Math.PI * 5.2 + seed2) * 24;
+            if (nx < 0.06 || nx > 0.94) h += 160; // 양끝 번지 절벽
+          } else if (theme === 'canyon') {
+            const centerDist = Math.abs(nx - 0.5);
+            if (centerDist < 0.13) {
+              h = 395 + Math.cos((centerDist / 0.13) * Math.PI * 0.5) * 40; // 얇은 중앙 다리
+            } else {
+              h = 275 + Math.sin(nx * Math.PI * 4 + seed1) * 40 + centerDist * 75;
+            }
+            if (nx < 0.05 || nx > 0.95) h += 180;
+          } else { // islands
+            const dLeft = Math.abs(nx - 0.24);
+            const dRight = Math.abs(nx - 0.76);
+            const dMid = Math.abs(nx - 0.5);
+            if (dLeft < 0.19) {
+              h = 290 + (dLeft / 0.19) * 85 + Math.sin(nx * 22 + seed1) * 14;
+            } else if (dRight < 0.19) {
+              h = 290 + (dRight / 0.19) * 85 + Math.sin(nx * 22 + seed2) * 14;
+            } else if (dMid < 0.08) {
+              h = 335 + (dMid / 0.08) * 65;
+            } else {
+              h = WORLD_H + 50; // 바다 틈새
+            }
+          }
+          heights[x] = clamp(h, 190, WORLD_H + 30);
+        }
+
+        // 마스크 채우기 (협곡 중앙 다리는 아래를 뚫어서 번지 가능하게)
+        for (let x = 0; x < WORLD_W; x++) {
+          const topY = Math.floor(heights[x]);
+          const nx = x / WORLD_W;
+          let bottomY = WORLD_H;
+          if (theme === 'canyon' && Math.abs(nx - 0.5) < 0.12) {
+            bottomY = Math.min(WORLD_H, topY + 46);
+          } else if (theme === 'islands') {
+            bottomY = Math.min(WORLD_H, topY + 135);
+          }
+          for (let y = topY; y < bottomY; y++) {
+            if (y >= 0 && y < WORLD_H) terrainMask[y * WORLD_W + x] = 1;
+          }
+        }
+
+        // 지형 렌더링
+        const palettes = {
+          hills: { top: '#22c55e', top2: '#16a34a', mid: '#78350f', deep: '#451a03' },
+          canyon: { top: '#d97706', top2: '#b45309', mid: '#7c2d12', deep: '#431407' },
+          islands: { top: '#10b981', top2: '#059669', mid: '#64748b', deep: '#334155' }
+        };
+        const pal = palettes[theme];
+
+        const img = tCtx.createImageData(WORLD_W, WORLD_H);
+        const d = img.data;
+
+        function hexRgb(hex) {
+          const n = parseInt(hex.slice(1), 16);
+          return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+        }
+        const cTop = hexRgb(pal.top);
+        const cTop2 = hexRgb(pal.top2);
+        const cMid = hexRgb(pal.mid);
+        const cDeep = hexRgb(pal.deep);
+
+        for (let x = 0; x < WORLD_W; x++) {
+          let depth = 0;
+          for (let y = 0; y < WORLD_H; y++) {
+            const idx = y * WORLD_W + x;
+            if (terrainMask[idx] === 1) {
+              depth++;
+              let rgb;
+              if (depth <= 6) rgb = cTop;
+              else if (depth <= 12) rgb = cTop2;
+              else {
+                const t = Math.min(1, (depth - 12) / 140);
+                const grain = (((x * 17 + y * 31) % 19) - 9) * 1.1;
+                rgb = [
+                  clamp(cMid[0] + (cDeep[0] - cMid[0]) * t + grain, 0, 255),
+                  clamp(cMid[1] + (cDeep[1] - cMid[1]) * t + grain, 0, 255),
+                  clamp(cMid[2] + (cDeep[2] - cMid[2]) * t + grain, 0, 255)
+                ];
+              }
+              const p = idx * 4;
+              d[p] = rgb[0];
+              d[p + 1] = rgb[1];
+              d[p + 2] = rgb[2];
+              d[p + 3] = 255;
+            } else {
+              depth = 0;
+            }
+          }
+        }
+        tCtx.putImageData(img, 0, 0);
+      }
+
+      function carveCrater(cx, cy, radius) {
+        const r2 = radius * radius;
+        const minX = Math.max(0, Math.floor(cx - radius));
+        const maxX = Math.min(WORLD_W - 1, Math.ceil(cx + radius));
+        const minY = Math.max(0, Math.floor(cy - radius));
+        const maxY = Math.min(WORLD_H - 1, Math.ceil(cy + radius));
+
+        for (let y = minY; y <= maxY; y++) {
+          const dy = y - cy;
+          const row = y * WORLD_W;
+          for (let x = minX; x <= maxX; x++) {
+            const dx = x - cx;
+            if (dx * dx + dy * dy <= r2) terrainMask[row + x] = 0;
+          }
+        }
+
+        tCtx.save();
+        tCtx.globalCompositeOperation = 'source-atop';
+        tCtx.beginPath();
+        tCtx.arc(cx, cy, radius + 4, 0, Math.PI * 2);
+        tCtx.fillStyle = 'rgba(15, 10, 8, 0.55)';
+        tCtx.fill();
+
+        tCtx.globalCompositeOperation = 'destination-out';
+        tCtx.beginPath();
+        tCtx.arc(cx, cy, radius, 0, Math.PI * 2);
+        tCtx.fill();
+        tCtx.restore();
+      }
+
+      function carveVerticalBeam(cx, width) {
+        const half = Math.floor(width / 2);
+        const minX = Math.max(0, Math.floor(cx - half));
+        const maxX = Math.min(WORLD_W - 1, Math.ceil(cx + half));
+        for (let y = 0; y < WORLD_H; y++) {
+          const row = y * WORLD_W;
+          for (let x = minX; x <= maxX; x++) {
+            terrainMask[row + x] = 0;
+          }
+        }
+        tCtx.save();
+        tCtx.globalCompositeOperation = 'destination-out';
+        tCtx.fillRect(minX, 0, maxX - minX + 1, WORLD_H);
+        tCtx.restore();
+      }
+
+      function findSurfaceY(x) {
+        const ix = clamp(Math.floor(x), 0, WORLD_W - 1);
+        for (let y = 10; y < WORLD_H; y++) {
+          if (terrainMask[y * WORLD_W + ix] === 1) return y;
+        }
+        return -1;
+      }
+
+      function getSlopeAngle(x, y) {
+        const lx = clamp(Math.floor(x - 8), 0, WORLD_W - 1);
+        const rx = clamp(Math.floor(x + 8), 0, WORLD_W - 1);
+        let ly = y, ry = y;
+        for (let dy = -14; dy <= 14; dy++) {
+          if (isSolid(lx, y + dy)) { ly = y + dy; break; }
+        }
+        for (let dy = -14; dy <= 14; dy++) {
+          if (isSolid(rx, y + dy)) { ry = y + dy; break; }
+        }
+        return clamp(Math.atan2(ry - ly, rx - lx), -0.55, 0.55);
+      }
+
+      /* ========================
+       * 유닛 생성 & 게임 시작
+       * ======================== */
+      function createUnit(idx, gearIdx, spawnX, facing) {
+        const g = GEARS[gearIdx];
+        let x = spawnX;
+        let y = findSurfaceY(x);
+        for (let offset = 0; offset < 120 && y < 0; offset += 8) {
+          y = findSurfaceY(spawnX + offset);
+          if (y >= 0) { x = spawnX + offset; break; }
+          y = findSurfaceY(spawnX - offset);
+          if (y >= 0) { x = spawnX - offset; break; }
+        }
+        if (y < 0) y = 260;
+
+        return {
+          idx,
+          name: idx === 0 ? 'P1' : (config.mode === 'ai' ? 'AI' : 'P2'),
+          isAI: idx === 1 && config.mode === 'ai',
+          gear: g,
+          x,
+          y,
+          vy: 0,
+          facing,
+          angle: 48,
+          slope: 0,
+          hp: g.hp,
+          maxHp: g.hp,
+          fuel: 100,
+          od: 20, // 시작 시 20%
+          weaponIdx: 0,
+          prevPower: null,
+          items: { double: 1, power: 1, heal: 1 },
+          buffDouble: false,
+          buffPower: false,
+          alive: true
+        };
+      }
+
+      function startGame() {
+        generateTerrain(config.map);
+        const leftX = 165 + Math.random() * 110;
+        const rightX = WORLD_W - 165 - Math.random() * 110;
+
+        state.units = [
+          createUnit(0, config.p1Gear, leftX, 1),
+          createUnit(1, config.p2Gear, rightX, -1)
+        ];
+        state.projectiles = [];
+        state.particles = [];
+        state.beams = [];
+        state.popups = [];
+        state.pendingShots = [];
+        state.turnIndex = Math.random() < 0.5 ? 0 : 1;
+        state.turnCount = 1;
+        state.isNight = false;
+        state.shake = 0;
+        state.charging = false;
+        state.chargeVal = 0;
+        state.running = true;
+
+        document.getElementById('setupModal').classList.add('hidden');
+        document.getElementById('resultModal').classList.add('hidden');
+        document.getElementById('btnResume').style.display = 'block';
+
+        beginTurn();
+      }
+
+      function showToast(msg, ms = 1800) {
+        const el = document.getElementById('bannerToast');
+        el.textContent = msg;
+        el.classList.add('show');
+        clearTimeout(showToast._t);
+        showToast._t = setTimeout(() => el.classList.remove('show'), ms);
+      }
+
+      function beginTurn() {
+        const u = state.units[state.turnIndex];
+        if (!u || !u.alive) return;
+
+        // 3턴마다 낮/밤 전환
+        const nextNight = Math.floor((state.turnCount - 1) / 3) % 2 === 1;
+        if (nextNight !== state.isNight) {
+          state.isNight = nextNight;
+          showToast(state.isNight ? '🌙 밤이 되었습니다! (공격력 +10%, 이동효율 -10%)' : '☀️ 낮이 되었습니다! (표준 전투 환경)', 2200);
+        } else {
+          showToast(`${u.name} (${u.gear.name}) 차례!`, 1300);
+        }
+
+        // 바람 갱신 (-9 ~ +9)
+        state.wind = Math.round((Math.random() * 18 - 9) * 10) / 10;
+        if (Math.abs(state.wind) < 0.6) state.wind = 0;
+
+        u.fuel = 100;
+        u.buffDouble = false;
+        u.buffPower = false;
+        if (u.weaponIdx === 2 && u.od < 100) u.weaponIdx = 0;
+
+        state.charging = false;
+        state.chargeVal = 0;
+        state.chargeDir = 1;
+        state.phase = u.isAI ? 'ai' : 'aim';
+        state.aiTimer = 0.7;
+        state.aiPlan = null;
+
+        updateHUD();
+      }
+
+      /* ========================
+       * HUD & 컨트롤 동기화
+       * ======================== */
+      function updateHUD() {
+        const u = state.units[state.turnIndex];
+        if (!u) return;
+
+        const turnBadge = document.getElementById('turnBadge');
+        turnBadge.textContent = `${u.name} · ${u.gear.name}`;
+        turnBadge.className = `badge ${u.idx === 0 ? 'p1' : 'p2'}`;
+
+        const dnBadge = document.getElementById('dayNightBadge');
+        dnBadge.textContent = state.isNight ? '🌙 밤 (공+10%)' : '☀️ 낮';
+        dnBadge.className = `badge ${state.isNight ? 'night' : 'day'}`;
+
+        // 바람 표시
+        const wArrow = document.getElementById('windArrow');
+        const wVal = document.getElementById('windVal');
+        const wFill = document.getElementById('windBarFill');
+        const absW = Math.abs(state.wind);
+        wVal.textContent = absW.toFixed(1);
+        if (state.wind > 0) {
+          wArrow.textContent = '→';
+          wFill.style.left = '50%';
+          wFill.style.width = `${Math.min(50, (absW / 9) * 50)}%`;
+          wFill.style.background = '#38bdf8';
+        } else if (state.wind < 0) {
+          wArrow.textContent = '←';
+          const pct = Math.min(50, (absW / 9) * 50);
+          wFill.style.left = `${50 - pct}%`;
+          wFill.style.width = `${pct}%`;
+          wFill.style.background = '#f472b6';
+        } else {
+          wArrow.textContent = '•';
+          wFill.style.left = '50%';
+          wFill.style.width = '0%';
+        }
+
+        // 각도, 연료, OD
+        document.getElementById('angleReadout').textContent = `${Math.round(u.angle)}°`;
+        document.getElementById('fuelFill').style.width = `${u.fuel}%`;
+        document.getElementById('odFill').style.width = `${Math.min(100, u.od)}%`;
+        document.getElementById('odPct').textContent = `${Math.floor(u.od)}%`;
+
+        // 파워바 & 이전 샷 마커
+        document.getElementById('powerFill').style.width = `${state.chargeVal}%`;
+        document.getElementById('powerText').textContent = `${Math.round(state.chargeVal)}%`;
+        const prevEl = document.getElementById('powerPrev');
+        if (u.prevPower !== null) {
+          prevEl.style.display = 'block';
+          prevEl.style.left = `calc(${u.prevPower}% - 1.5px)`;
+        } else {
+          prevEl.style.display = 'none';
+        }
+
+        // 무기 버튼
+        const canControl = state.phase === 'aim' && !u.isAI;
+        u.gear.weapons.forEach((w, i) => {
+          const btn = document.getElementById(`wBtn${i}`);
+          btn.textContent = `${i + 1} ${w.name}`;
+          btn.classList.toggle('active', u.weaponIdx === i);
+          if (i === 2) {
+            const ready = u.od >= 100;
+            btn.disabled = !canControl || !ready;
+            btn.classList.toggle('od-ready', ready);
+          } else {
+            btn.disabled = !canControl;
+          }
+        });
+
+        // 아이템 버튼
+        const iDouble = document.getElementById('itemDouble');
+        const iPower = document.getElementById('itemPower');
+        const iHeal = document.getElementById('itemHeal');
+
+        iDouble.textContent = `×2(${u.items.double})`;
+        iDouble.disabled = !canControl || u.items.double <= 0 || u.buffDouble;
+        iDouble.classList.toggle('active', u.buffDouble);
+
+        iPower.textContent = `🔥(${u.items.power})`;
+        iPower.disabled = !canControl || u.items.power <= 0 || u.buffPower;
+        iPower.classList.toggle('active', u.buffPower);
+
+        iHeal.textContent = `✚(${u.items.heal})`;
+        iHeal.disabled = !canControl || u.items.heal <= 0 || u.hp >= u.maxHp;
+
+        document.getElementById('btnFire').disabled = !canControl;
+      }
+
+      /* ========================
+       * 발사 & 폭발 처리
+       * ======================== */
+      function getMuzzlePos(u) {
+        const rad = u.facing === 1
+          ? -u.angle * Math.PI / 180
+          : -(180 - u.angle) * Math.PI / 180;
+        return {
+          x: u.x + Math.cos(rad) * 20,
+          y: (u.y - 14) + Math.sin(rad) * 20,
+          rad
+        };
+      }
+
+      function fireWeapon(u, powerPct) {
+        const pwr = clamp(powerPct, 8, 100);
+        u.prevPower = pwr;
+        const w = u.gear.weapons[u.weaponIdx];
+
+        if (w.isOD) {
+          u.od = 0;
+          showToast(`⚡ ${u.name} 오버드라이브: ${w.name}!`, 1800);
+        }
+
+        state.phase = 'firing';
+        state.charging = false;
+
+        const baseRepeat = u.buffDouble && !w.isOD ? 2 : 1;
+        const totalVolleys = (w.kind === 'burst' ? w.count : 1) * baseRepeat;
+
+        state.pendingShots = [];
+        for (let i = 0; i < totalVolleys; i++) {
+          state.pendingShots.push({
+            delay: i * 0.2,
+            shooterIdx: u.idx,
+            weapon: w,
+            power: pwr,
+            powerBoost: u.buffPower ? 1.3 : 1.0
+          });
+        }
+
+        // 즉시 1발 발사
+        releasePendingShots(0);
+        updateHUD();
+      }
+
+      function releasePendingShots(dt) {
+        for (let i = state.pendingShots.length - 1; i >= 0; i--) {
+          state.pendingShots[i].delay -= dt;
+          if (state.pendingShots[i].delay <= 0) {
+            const shot = state.pendingShots.splice(i, 1)[0];
+            spawnShot(shot);
+          }
+        }
+      }
+
+      function spawnShot(shot) {
+        const u = state.units[shot.shooterIdx];
+        const w = shot.weapon;
+        const muzzle = getMuzzlePos(u);
+        const speed = (shot.power / 100) * MAX_LAUNCH_SPEED * w.speedScale;
+
+        Sound.shoot(w.isOD || w.kind === 'quake');
+
+        // 포구 화염 파티클
+        for (let k = 0; k < 8; k++) {
+          const ang = muzzle.rad + (Math.random() - 0.5) * 0.7;
+          const spd = 1.5 + Math.random() * 3.5;
+          state.particles.push({
+            x: muzzle.x, y: muzzle.y,
+            vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd,
+            life: 0.25 + Math.random() * 0.2, maxLife: 0.45,
+            r: 3 + Math.random() * 3, color: '#fde047'
+          });
+        }
+
+        const angles = w.kind === 'spread' ? [-0.11, 0, 0.11] : [0];
+        angles.forEach((delta) => {
+          const rad = muzzle.rad + delta;
+          state.projectiles.push({
+            x: muzzle.x,
+            y: muzzle.y,
+            vx: Math.cos(rad) * speed,
+            vy: Math.sin(rad) * speed,
+            shooterIdx: u.idx,
+            weapon: w,
+            powerBoost: shot.powerBoost,
+            age: 0,
+            trail: [],
+            subBomb: false
+          });
+        });
+      }
+
+      function addPopup(x, y, text, color = '#fff') {
+        state.popups.push({ x, y, text, color, life: 1.25, maxLife: 1.25 });
+      }
+
+      function applyExplosion(x, y, radius, baseDmg, shooterIdx, color = '#fb923c', big = false) {
+        carveCrater(x, y, radius);
+        Sound.explode(big || radius >= 48);
+        state.shake = Math.max(state.shake, big ? 13 : radius >= 45 ? 9 : 5);
+
+        // 폭발 파티클
+        const pCount = big ? 38 : 22;
+        for (let i = 0; i < pCount; i++) {
+          const ang = Math.random() * Math.PI * 2;
+          const spd = (0.8 + Math.random() * 4.5) * (radius / 30);
+          state.particles.push({
+            x, y,
+            vx: Math.cos(ang) * spd,
+            vy: Math.sin(ang) * spd - 1.2,
+            life: 0.4 + Math.random() * 0.45,
+            maxLife: 0.85,
+            r: 2.5 + Math.random() * (big ? 6 : 4),
+            color: i % 3 === 0 ? '#fef08a' : (i % 3 === 1 ? color : '#94a3b8')
+          });
+        }
+
+        // 충격파 링
+        state.particles.push({
+          x, y, vx: 0, vy: 0,
+          life: 0.28, maxLife: 0.28,
+          r: radius, ring: true, color
+        });
+
+        // 피해 판정
+        const hitRadius = radius + 18;
+        const nightMult = state.isNight ? 1.1 : 1.0;
+
+        state.units.forEach((u) => {
+          if (!u.alive) return;
+          const dx = u.x - x;
+          const dy = (u.y - 12) - y;
+          const dist = Math.hypot(dx, dy);
+          if (dist <= hitRadius) {
+            const falloff = 1 - (dist / hitRadius) * 0.65;
+            const directBonus = dist < 16 ? 1.15 : 1.0;
+            const dmg = Math.max(4, Math.round(baseDmg * falloff * directBonus * nightMult));
+            u.hp = Math.max(0, u.hp - dmg);
+            addPopup(u.x, u.y - 34, `-${dmg}`, directBonus > 1 ? '#fde047' : '#f87171');
+
+            // OD 게이지 충전
+            u.od = Math.min(100, u.od + Math.round(dmg * 1.15));
+            const shooter = state.units[shooterIdx];
+            if (shooter && shooter.idx !== u.idx) {
+              shooter.od = Math.min(100, shooter.od + Math.round(dmg * 0.85));
+            }
+
+            if (u.hp <= 0) {
+              u.alive = false;
+              addPopup(u.x, u.y - 52, '💥 격파!', '#fca5a5');
+            }
+          }
+        });
+      }
+
+      function triggerOrbitalBeam(x, baseDmg, shooterIdx) {
+        Sound.laser();
+        state.shake = 14;
+        carveVerticalBeam(x, 42);
+        state.beams.push({ x, width: 44, life: 0.65, maxLife: 0.65 });
+
+        const nightMult = state.isNight ? 1.1 : 1.0;
+        state.units.forEach((u) => {
+          if (!u.alive) return;
+          const distX = Math.abs(u.x - x);
+          if (distX <= 38) {
+            const factor = 1 - (distX / 38) * 0.45;
+            const dmg = Math.max(12, Math.round(baseDmg * factor * nightMult));
+            u.hp = Math.max(0, u.hp - dmg);
+            addPopup(u.x, u.y - 38, `⚡-${dmg}`, '#38bdf8');
+            u.od = Math.min(100, u.od + 35);
+            if (u.hp <= 0) {
+              u.alive = false;
+              addPopup(u.x, u.y - 56, '💥 궤도 소멸!', '#7dd3fc');
+            }
+          }
+        });
+      }
+
+      /* ========================
+       * AI 계산기 (탄도 시뮬레이션)
+       * ======================== */
+      function computeAIPlan(ai) {
+        const target = state.units[0];
+        // 회복 아이템 체크
+        if (ai.hp < ai.maxHp * 0.45 && ai.items.heal > 0) {
+          ai.items.heal--;
+          ai.hp = Math.min(ai.maxHp, ai.hp + 25);
+          Sound.heal();
+          addPopup(ai.x, ai.y - 34, '+25 수리', '#4ade80');
+        }
+
+        // 무기 선택
+        if (ai.od >= 100) {
+          ai.weaponIdx = 2;
+        } else if (Math.random() < 0.42) {
+          ai.weaponIdx = 1;
+        } else {
+          ai.weaponIdx = 0;
+        }
+
+        // 파워업 / 더블샷 확률 사용
+        if (ai.weaponIdx !== 2 && ai.items.power > 0 && Math.random() < 0.3) {
+          ai.items.power--;
+          ai.buffPower = true;
+        }
+
+        ai.facing = target.x >= ai.x ? 1 : -1;
+        const w = ai.gear.weapons[ai.weaponIdx];
+
+        let best = null;
+        let bestDist = Infinity;
+
+        for (let ang = 24; ang <= 78; ang += 4) {
+          const rad = ai.facing === 1 ? -ang * Math.PI / 180 : -(180 - ang) * Math.PI / 180;
+          const sx = ai.x + Math.cos(rad) * 20;
+          const sy = (ai.y - 14) + Math.sin(rad) * 20;
+
+          for (let pwr = 22; pwr <= 98; pwr += 3) {
+            const speed = (pwr / 100) * MAX_LAUNCH_SPEED * w.speedScale;
+            let px = sx, py = sy;
+            let vx = Math.cos(rad) * speed;
+            let vy = Math.sin(rad) * speed;
+
+            for (let step = 0; step < 300; step++) {
+              vx += state.wind * WIND_ACCEL * w.windScale;
+              vy += GRAVITY;
+              px += vx;
+              py += vy;
+
+              if (px < -40 || px > WORLD_W + 40 || py > WORLD_H + 30) break;
+
+              const d = Math.hypot(px - target.x, py - (target.y - 12));
+              if (d < bestDist) {
+                bestDist = d;
+                best = { angle: ang, power: pwr };
+              }
+              if (d < 18) break;
+              if (step > 5 && isSolid(px, py)) {
+                const impactDist = Math.hypot(px - target.x, py - (target.y - 12));
+                if (impactDist < bestDist) {
+                  bestDist = impactDist;
+                  best = { angle: ang, power: pwr };
+                }
+                break;
+              }
+            }
+          }
+        }
+
+        if (!best) best = { angle: 62, power: 68 };
+
+        // 난이도별 오차 반영
+        const err = config.diff === 'easy'
+          ? { a: 5.5, p: 9.5 }
+          : config.diff === 'normal'
+            ? { a: 2.5, p: 4.5 }
+            : { a: 0.9, p: 1.6 };
+
+        const finalAngle = clamp(best.angle + (Math.random() * 2 - 1) * err.a, 10, 85);
+        const finalPower = clamp(best.power + (Math.random() * 2 - 1) * err.p, 15, 98);
+
+        return {
+          moveTime: Math.random() < 0.45 ? 0.35 : 0,
+          moveDir: Math.random() < 0.5 ? -1 : 1,
+          targetAngle: finalAngle,
+          targetPower: finalPower,
+          stage: 'move' // 'move' -> 'aim' -> 'charge'
+        };
+      }
+
+      /* ========================
+       * 유닛 이동 & 중력 업데이트
+       * ======================== */
+      function moveUnit(u, dir) {
+        if (u.fuel <= 0 || !u.alive) return;
+        u.facing = dir;
+        const speed = u.gear.moveSpeed;
+        const nx = clamp(u.x + dir * speed, 18, WORLD_W - 18);
+
+        // 오르막 등반 가능 여부 체크 (최대 10px)
+        let ny = u.y;
+        if (isSolid(nx, ny - 1)) {
+          let climbed = false;
+          for (let up = 1; up <= 10; up++) {
+            if (!isSolid(nx, ny - up)) {
+              ny = ny - up;
+              climbed = true;
+              break;
+            }
+          }
+          if (!climbed) return; // 벽에 막힘
+        }
+
+        u.x = nx;
+        u.y = ny;
+        const fuelCost = state.isNight ? 0.86 : 0.78;
+        u.fuel = Math.max(0, u.fuel - fuelCost);
+      }
+
+      function updatePhysics(dt) {
+        // 구름 이동
+        state.clouds.forEach((c) => {
+          c.x += (c.speed + state.wind * 0.04);
+          if (c.x > WORLD_W + 90) c.x = -90;
+          if (c.x < -90) c.x = WORLD_W + 90;
+        });
+
+        // 화면 흔들림 감쇠
+        if (state.shake > 0) state.shake = Math.max(0, state.shake - dt * 28);
+
+        // 유닛 중력 & 번지 판정
+        let anyFalling = false;
+        state.units.forEach((u) => {
+          if (!u.alive) return;
+          if (!isSolid(u.x, u.y + 1)) {
+            u.vy = Math.min(10, u.vy + 0.38);
+            const steps = Math.max(1, Math.ceil(Math.abs(u.vy)));
+            for (let s = 0; s < steps; s++) {
+              if (!isSolid(u.x, u.y + 1)) {
+                u.y += u.vy / steps;
+              } else {
+                u.vy = 0;
+                break;
+              }
+            }
+            if (u.vy > 0.2) anyFalling = true;
+          } else {
+            u.vy = 0;
+          }
+          u.slope = getSlopeAngle(u.x, u.y);
+
+          // 번지 (화면 아래 바다/용암 추락)
+          if (u.y > WORLD_H + 14) {
+            u.alive = false;
+            u.hp = 0;
+            Sound.splash();
+            addPopup(u.x, WORLD_H - 36, '🌊 번지 추락!', '#38bdf8');
+            for (let i = 0; i < 18; i++) {
+              state.particles.push({
+                x: u.x, y: WORLD_H - 6,
+                vx: (Math.random() - 0.5) * 6,
+                vy: -2.5 - Math.random() * 5,
+                life: 0.6, maxLife: 0.6, r: 3.5, color: '#7dd3fc'
+              });
+            }
+          }
+        });
+
+        // 플레이어 조작 처리
+        const active = state.units[state.turnIndex];
+        if (state.phase === 'aim' && active && active.alive && !active.isAI) {
+          if (input.left) moveUnit(active, -1);
+          if (input.right) moveUnit(active, 1);
+          if (input.up) active.angle = clamp(active.angle + 0.85, -15, 90);
+          if (input.down) active.angle = clamp(active.angle - 0.85, -15, 90);
+
+          if (state.charging) {
+            state.chargeVal += state.chargeDir * 72 * dt;
+            if (state.chargeVal >= 100) { state.chargeVal = 100; state.chargeDir = -1; }
+            else if (state.chargeVal <= 6) { state.chargeVal = 6; state.chargeDir = 1; }
+          }
+          updateHUD();
+        }
+
+        // AI 행동 처리
+        if (state.phase === 'ai' && active && active.alive && active.isAI) {
+          if (!state.aiPlan) {
+            state.aiTimer -= dt;
+            if (state.aiTimer <= 0) {
+              state.aiPlan = computeAIPlan(active);
+              updateHUD();
+            }
+          } else {
+            const plan = state.aiPlan;
+            if (plan.stage === 'move') {
+              if (plan.moveTime > 0 && active.fuel > 35) {
+                moveUnit(active, plan.moveDir);
+                plan.moveTime -= dt;
+              } else {
+                active.facing = state.units[0].x >= active.x ? 1 : -1;
+                plan.stage = 'aim';
+              }
+            } else if (plan.stage === 'aim') {
+              const diff = plan.targetAngle - active.angle;
+              if (Math.abs(diff) <= 1.2) {
+                active.angle = plan.targetAngle;
+                plan.stage = 'charge';
+                state.chargeVal = 0;
+              } else {
+                active.angle += Math.sign(diff) * 1.4;
+              }
+            } else if (plan.stage === 'charge') {
+              state.chargeVal = Math.min(plan.targetPower, state.chargeVal + 75 * dt);
+              if (state.chargeVal >= plan.targetPower) {
+                fireWeapon(active, plan.targetPower);
+              }
+            }
+            updateHUD();
+          }
+        }
+
+        // 지연 연발 탄환 방출
+        if (state.pendingShots.length > 0) {
+          releasePendingShots(dt);
+        }
+
+        // 발사체 이동 & 충돌
+        for (let i = state.projectiles.length - 1; i >= 0; i--) {
+          const p = state.projectiles[i];
+          p.age++;
+          p.vx += state.wind * WIND_ACCEL * p.weapon.windScale;
+          p.vy += GRAVITY;
+
+          const subSteps = 4;
+          let hit = false;
+          for (let s = 0; s < subSteps; s++) {
+            p.x += p.vx / subSteps;
+            p.y += p.vy / subSteps;
+
+            // 화면 밖 소멸 (위쪽 고각은 유지!)
+            if (p.x < -120 || p.x > WORLD_W + 120 || p.y > WORLD_H + 40) {
+              state.projectiles.splice(i, 1);
+              hit = true;
+              break;
+            }
+
+            // 유닛 직격 판정
+            let hitUnit = false;
+            if (p.age > 7) {
+              for (const u of state.units) {
+                if (!u.alive) continue;
+                if (Math.hypot(p.x - u.x, p.y - (u.y - 12)) < 16) {
+                  hitUnit = true;
+                  break;
+                }
+              }
+            }
+
+            if (hitUnit || (p.y >= 0 && isSolid(p.x, p.y))) {
+              const w = p.weapon;
+              const dmg = w.dmg * p.powerBoost;
+
+              if (w.kind === 'orbital' && !p.subBomb) {
+                triggerOrbitalBeam(p.x, dmg, p.shooterIdx);
+              } else if (w.kind === 'meteor' && !p.subBomb) {
+                applyExplosion(p.x, p.y, 26, dmg * 0.7, p.shooterIdx, w.color, false);
+                // 상공에서 메테오 5발 투하
+                for (let m = -2; m <= 2; m++) {
+                  state.projectiles.push({
+                    x: clamp(p.x + m * 36 + (Math.random() - 0.5) * 14, 25, WORLD_W - 25),
+                    y: -30 - Math.abs(m) * 45,
+                    vx: (Math.random() - 0.5) * 1.1,
+                    vy: 5.5 + Math.random() * 2,
+                    shooterIdx: p.shooterIdx,
+                    weapon: { ...w, kind: 'fire', radius: 32, dmg: w.dmg },
+                    powerBoost: p.powerBoost,
+                    age: 10,
+                    trail: [],
+                    subBomb: true
+                  });
+                }
+              } else {
+                applyExplosion(p.x, p.y, w.radius, dmg, p.shooterIdx, w.color, !!w.isOD);
+              }
+
+              state.projectiles.splice(i, 1);
+              hit = true;
+              break;
+            }
+          }
+
+          if (!hit) {
+            p.trail.push({ x: p.x, y: p.y });
+            if (p.trail.length > 18) p.trail.shift();
+          }
+        }
+
+        // 파티클 & 빔 & 팝업
+        for (let i = state.particles.length - 1; i >= 0; i--) {
+          const pt = state.particles[i];
+          pt.life -= dt;
+          if (!pt.ring) {
+            pt.x += pt.vx;
+            pt.y += pt.vy;
+            pt.vy += 0.14;
+          }
+          if (pt.life <= 0) state.particles.splice(i, 1);
+        }
+
+        for (let i = state.beams.length - 1; i >= 0; i--) {
+          state.beams[i].life -= dt;
+          if (state.beams[i].life <= 0) state.beams.splice(i, 1);
+        }
+
+        for (let i = state.popups.length - 1; i >= 0; i--) {
+          const pop = state.popups[i];
+          pop.life -= dt;
+          pop.y -= 26 * dt;
+          if (pop.life <= 0) state.popups.splice(i, 1);
+        }
+
+        // 발사 종료 -> 정산 -> 다음 턴 또는 승패
+        if (state.phase === 'firing' && state.projectiles.length === 0 && state.pendingShots.length === 0 && state.beams.length === 0 && !anyFalling) {
+          state.phase = 'settling';
+          state.settleTimer = 0.65;
+        }
+
+        if (state.phase === 'settling') {
+          state.settleTimer -= dt;
+          if (state.settleTimer <= 0 && !anyFalling) {
+            const p1Alive = state.units[0].alive;
+            const p2Alive = state.units[1].alive;
+
+            if (!p1Alive || !p2Alive) {
+              state.phase = 'gameover';
+              Sound.win();
+              const title = document.getElementById('resultTitle');
+              const sub = document.getElementById('resultSub');
+              if (!p1Alive && !p2Alive) {
+                title.textContent = '🤝 무승부!';
+                sub.textContent = '두 기어가 동시에 파괴되었습니다.';
+              } else if (p1Alive) {
+                title.textContent = '🏆 P1 승리!';
+                sub.textContent = `${state.units[0].gear.name}이(가) ${state.turnCount}턴 만에 승리했습니다!`;
+              } else {
+                title.textContent = config.mode === 'ai' ? '🤖 AI 승리!' : '🏆 P2 승리!';
+                sub.textContent = `${state.units[1].gear.name}이(가) 전장을 제압했습니다!`;
+              }
+              document.getElementById('resultModal').classList.remove('hidden');
+            } else {
+              // 턴 종료 OD 보너스 +12%
+              const cur = state.units[state.turnIndex];
+              cur.od = Math.min(100, cur.od + 12);
+              state.turnIndex = 1 - state.turnIndex;
+              state.turnCount++;
+              beginTurn();
+            }
+          }
+        }
+      }
+
+      /* ========================
+       * 렌더링 (100dvh 반응형 스케일)
+       * ======================== */
+      function resizeCanvas() {
+        const rect = stageWrap.getBoundingClientRect();
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const cw = Math.max(1, Math.floor(rect.width));
+        const ch = Math.max(1, Math.floor(rect.height));
+        canvas.width = Math.floor(cw * dpr);
+        canvas.height = Math.floor(ch * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        const scale = Math.min(cw / WORLD_W, ch / WORLD_H);
+        const ox = (cw - WORLD_W * scale) / 2;
+        const oy = ch - WORLD_H * scale;
+        state.view = { scale, ox, oy, cw, ch };
+      }
+
+      new ResizeObserver(resizeCanvas).observe(stageWrap);
+      window.addEventListener('resize', resizeCanvas);
+      resizeCanvas();
+
+      function drawBackground(cw, ch) {
+        const grad = ctx.createLinearGradient(0, 0, 0, ch);
+        if (state.isNight) {
+          grad.addColorStop(0, '#020617');
+          grad.addColorStop(0.65, '#1e1b4b');
+          grad.addColorStop(1, '#312e81');
+        } else {
+          grad.addColorStop(0, '#0284c7');
+          grad.addColorStop(0.6, '#38bdf8');
+          grad.addColorStop(1, '#bae6fd');
+        }
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, cw, ch);
+
+        if (state.isNight) {
+          // 별과 달
+          state.stars.forEach((s) => {
+            ctx.fillStyle = `rgba(255,255,255,${s.a})`;
+            ctx.beginPath();
+            ctx.arc(s.x * cw, s.y * ch, s.r, 0, Math.PI * 2);
+            ctx.fill();
+          });
+          ctx.fillStyle = '#fef9c3';
+          ctx.beginPath();
+          ctx.arc(cw * 0.85, Math.min(60, ch * 0.16), 20, 0, Math.PI * 2);
+          ctx.fill();
+        } else {
+          // 태양
+          ctx.fillStyle = 'rgba(254, 240, 138, 0.85)';
+          ctx.beginPath();
+          ctx.arc(cw * 0.85, Math.min(62, ch * 0.16), 22, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      function drawUnit(u, isActive, nowSec) {
+        if (!u.alive) return;
+        const hoverOff = u.gear.hover ? Math.sin(nowSec * 5 + u.idx) * 3 - 4 : 0;
+
+        ctx.save();
+        ctx.translate(u.x, u.y + hoverOff);
+        ctx.rotate(u.slope * 0.65);
+
+        // 활성 턴 표시 링
+        if (isActive && (state.phase === 'aim' || state.phase === 'ai')) {
+          ctx.strokeStyle = u.idx === 0 ? 'rgba(56,189,248,0.85)' : 'rgba(248,113,113,0.85)';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.arc(0, -12, 24 + Math.sin(nowSec * 6) * 2, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+
+        // 하부 궤도 또는 호버 엔진
+        if (u.gear.hover) {
+          ctx.fillStyle = '#38bdf8';
+          ctx.beginPath();
+          ctx.ellipse(0, 1, 13, 3.5, 0, 0, Math.PI * 2);
+          ctx.fill();
+        } else {
+          ctx.fillStyle = '#1e293b';
+          ctx.beginPath();
+          ctx.roundRect(-16, -8, 32, 9, 4);
+          ctx.fill();
+          ctx.fillStyle = '#64748b';
+          [-10, 0, 10].forEach((wx) => {
+            ctx.beginPath();
+            ctx.arc(wx, -3.5, 2.8, 0, Math.PI * 2);
+            ctx.fill();
+          });
+        }
+
+        // 차체
+        ctx.fillStyle = u.gear.bodyColor;
+        ctx.strokeStyle = '#0f172a';
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.roundRect(-14, -19, 28, 13, 5);
+        ctx.fill();
+        ctx.stroke();
+
+        // 포탑 돔
+        ctx.fillStyle = u.gear.trimColor;
+        ctx.beginPath();
+        ctx.arc(0, -18, 9, Math.PI, 0);
+        ctx.fill();
+        ctx.stroke();
+
+        // 팀 식별 바이저
+        ctx.fillStyle = u.idx === 0 ? '#e0f2fe' : '#fee2e2';
+        ctx.fillRect(u.facing === 1 ? 2 : -8, -16, 6, 3.5);
+
+        ctx.restore();
+
+        // 포신 (경사와 독립적으로 실제 발사각 표시)
+        const muzzle = getMuzzlePos(u);
+        ctx.save();
+        ctx.strokeStyle = '#e2e8f0';
+        ctx.lineWidth = 5;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(u.x, u.y - 14 + hoverOff);
+        ctx.lineTo(muzzle.x, muzzle.y + hoverOff);
+        ctx.stroke();
+        ctx.strokeStyle = u.gear.trimColor;
+        ctx.lineWidth = 2.4;
+        ctx.stroke();
+        ctx.restore();
+
+        // 조준 점선 가이드 (현재 조작 턴일 때)
+        if (isActive && state.phase === 'aim' && !u.isAI) {
+          ctx.save();
+          ctx.fillStyle = 'rgba(255,255,255,0.75)';
+          for (let k = 1; k <= 5; k++) {
+            const gx = muzzle.x + Math.cos(muzzle.rad) * (k * 13);
+            const gy = (muzzle.y + hoverOff) + Math.sin(muzzle.rad) * (k * 13);
+            ctx.beginPath();
+            ctx.arc(gx, gy, 2.6 - k * 0.28, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          ctx.restore();
+        }
+
+        // 이름 & HP바
+        const barW = 44;
+        const bx = u.x - barW / 2;
+        const by = u.y - 42;
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.8)';
+        ctx.fillRect(bx - 1, by - 1, barW + 2, 8);
+        const hpRatio = clamp(u.hp / u.maxHp, 0, 1);
+        ctx.fillStyle = hpRatio > 0.5 ? '#22c55e' : (hpRatio > 0.25 ? '#eab308' : '#ef4444');
+        ctx.fillRect(bx, by, barW * hpRatio, 6);
+
+        ctx.font = '700 10px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillStyle = u.idx === 0 ? '#7dd3fc' : '#fca5a5';
+        ctx.fillText(`${u.name} (${u.hp})`, u.x, by - 4);
+      }
+
+      function render(nowMs) {
+        const nowSec = nowMs / 1000;
+        const { scale, ox, oy, cw, ch } = state.view;
+
+        drawBackground(cw, ch);
+
+        const sx = state.shake > 0 ? (Math.random() - 0.5) * state.shake : 0;
+        const sy = state.shake > 0 ? (Math.random() - 0.5) * state.shake : 0;
+
+        ctx.save();
+        ctx.translate(ox + sx, oy + sy);
+        ctx.scale(scale, scale);
+
+        // 구름
+        ctx.fillStyle = state.isNight ? 'rgba(148, 163, 184, 0.14)' : 'rgba(255, 255, 255, 0.55)';
+        state.clouds.forEach((c) => {
+          ctx.beginPath();
+          ctx.ellipse(c.x, c.y, c.w * 0.5, 16, 0, 0, Math.PI * 2);
+          ctx.ellipse(c.x - c.w * 0.25, c.y + 4, c.w * 0.3, 12, 0, 0, Math.PI * 2);
+          ctx.ellipse(c.x + c.w * 0.25, c.y + 4, c.w * 0.3, 12, 0, 0, Math.PI * 2);
+          ctx.fill();
+        });
+
+        // 지형 비트맵
+        ctx.drawImage(terrainCanvas, 0, 0);
+
+        // 하단 바다/심연 물결 (번지 구역)
+        const waveY = WORLD_H - 14;
+        ctx.fillStyle = state.mapTheme === 'canyon'
+          ? 'rgba(234, 88, 12, 0.72)'
+          : 'rgba(14, 165, 233, 0.65)';
+        ctx.beginPath();
+        ctx.moveTo(-200, WORLD_H + 80);
+        for (let x = -200; x <= WORLD_W + 200; x += 25) {
+          ctx.lineTo(x, waveY + Math.sin(x * 0.04 + nowSec * 3.5) * 3.5);
+        }
+        ctx.lineTo(WORLD_W + 200, WORLD_H + 80);
+        ctx.closePath();
+        ctx.fill();
+
+        // 오비탈 레이저 빔
+        state.beams.forEach((b) => {
+          const alpha = b.life / b.maxLife;
+          ctx.fillStyle = `rgba(56, 189, 248, ${alpha * 0.65})`;
+          ctx.fillRect(b.x - b.width / 2, -300, b.width, WORLD_H + 340);
+          ctx.fillStyle = `rgba(255, 255, 255, ${alpha * 0.9})`;
+          ctx.fillRect(b.x - b.width * 0.22, -300, b.width * 0.44, WORLD_H + 340);
+        });
+
+        // 유닛
+        state.units.forEach((u, idx) => drawUnit(u, idx === state.turnIndex, nowSec));
+
+        // 발사체 & 궤적
+        state.projectiles.forEach((p) => {
+          if (p.trail.length > 1) {
+            ctx.strokeStyle = p.weapon.color;
+            ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            p.trail.forEach((pt, idx) => {
+              if (idx === 0) ctx.moveTo(pt.x, pt.y);
+              else ctx.lineTo(pt.x, pt.y);
+            });
+            ctx.stroke();
+          }
+
+          if (p.y < 0) {
+            // 고각샷 상단 위치 표시기
+            ctx.fillStyle = '#fde047';
+            ctx.beginPath();
+            ctx.moveTo(p.x, 4);
+            ctx.lineTo(p.x - 6, 15);
+            ctx.lineTo(p.x + 6, 15);
+            ctx.closePath();
+            ctx.fill();
+            ctx.font = '700 10px sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText(`↑${Math.abs(Math.round(p.y))}`, p.x, 26);
+          } else {
+            ctx.fillStyle = p.weapon.color;
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, p.weapon.isOD ? 6 : 4.2, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = '#fff';
+            ctx.beginPath();
+            ctx.arc(p.x - 1, p.y - 1, 1.8, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        });
+
+        // 파티클
+        state.particles.forEach((pt) => {
+          const alpha = clamp(pt.life / pt.maxLife, 0, 1);
+          ctx.globalAlpha = alpha;
+          if (pt.ring) {
+            ctx.strokeStyle = pt.color;
+            ctx.lineWidth = 3.5;
+            ctx.beginPath();
+            ctx.arc(pt.x, pt.y, pt.r * (1.2 - alpha * 0.7), 0, Math.PI * 2);
+            ctx.stroke();
+          } else {
+            ctx.fillStyle = pt.color;
+            ctx.beginPath();
+            ctx.arc(pt.x, pt.y, pt.r, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          ctx.globalAlpha = 1;
+        });
+
+        // 대미지 / 상태 팝업
+        state.popups.forEach((pop) => {
+          ctx.globalAlpha = clamp(pop.life / pop.maxLife, 0, 1);
+          ctx.font = '900 15px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.strokeStyle = '#020617';
+          ctx.lineWidth = 3;
+          ctx.strokeText(pop.text, pop.x, pop.y);
+          ctx.fillStyle = pop.color;
+          ctx.fillText(pop.text, pop.x, pop.y);
+          ctx.globalAlpha = 1;
+        });
+
+        ctx.restore();
+      }
+
+      /* ========================
+       * 메인 루프 (고정 타임스텝: 60Hz/120Hz 동일 물리)
+       * ======================== */
+      let lastTime = performance.now();
+      let accumulator = 0;
+
+      function loop(now) {
+        const frameDt = Math.min(0.05, (now - lastTime) / 1000);
+        lastTime = now;
+
+        if (state.running) {
+          accumulator += frameDt;
+          while (accumulator >= FIXED_DT) {
+            updatePhysics(FIXED_DT);
+            accumulator -= FIXED_DT;
+          }
+        }
+
+        render(now);
+        requestAnimationFrame(loop);
+      }
+      requestAnimationFrame(loop);
+
+      /* ========================
+       * 터치 & 키보드 입력 바인딩
+       * ======================== */
+      function bindHold(el, key) {
+        const down = (e) => {
+          e.preventDefault();
+          el.setPointerCapture?.(e.pointerId);
+          input[key] = true;
+          el.classList.add('pressed');
+        };
+        const up = (e) => {
+          e.preventDefault();
+          input[key] = false;
+          el.classList.remove('pressed');
+        };
+        el.addEventListener('pointerdown', down);
+        el.addEventListener('pointerup', up);
+        el.addEventListener('pointercancel', up);
+        el.addEventListener('lostpointercapture', up);
+      }
+
+      bindHold(document.getElementById('btnLeft'), 'left');
+      bindHold(document.getElementById('btnRight'), 'right');
+      bindHold(document.getElementById('btnAngUp'), 'up');
+      bindHold(document.getElementById('btnAngDown'), 'down');
+
+      const btnFire = document.getElementById('btnFire');
+      function startCharge(e) {
+        if (e) e.preventDefault();
+        const u = state.units[state.turnIndex];
+        if (state.phase !== 'aim' || !u || u.isAI || state.charging) return;
+        state.charging = true;
+        state.chargeVal = 8;
+        state.chargeDir = 1;
+        btnFire.classList.add('charging');
+        btnFire.setPointerCapture?.(e.pointerId);
+      }
+      function endCharge(e) {
+        if (e) e.preventDefault();
+        if (!state.charging) return;
+        btnFire.classList.remove('charging');
+        const u = state.units[state.turnIndex];
+        if (state.phase === 'aim' && u && !u.isAI) {
+          fireWeapon(u, state.chargeVal);
+        } else {
+          state.charging = false;
+        }
+      }
+
+      btnFire.addEventListener('pointerdown', startCharge);
+      btnFire.addEventListener('pointerup', endCharge);
+      btnFire.addEventListener('pointercancel', endCharge);
+
+      // 무기 선택
+      [0, 1, 2].forEach((i) => {
+        document.getElementById(`wBtn${i}`).addEventListener('click', () => {
+          const u = state.units[state.turnIndex];
+          if (state.phase !== 'aim' || !u || u.isAI) return;
+          if (i === 2 && u.od < 100) return;
+          u.weaponIdx = i;
+          updateHUD();
+        });
+      });
+
+      // 아이템 사용
+      document.getElementById('itemDouble').addEventListener('click', () => {
+        const u = state.units[state.turnIndex];
+        if (state.phase !== 'aim' || !u || u.isAI || u.items.double <= 0 || u.buffDouble) return;
+        u.items.double--;
+        u.buffDouble = true;
+        showToast('×2 더블샷 장전! (이번 턴 2연발)', 1200);
+        updateHUD();
+      });
+
+      document.getElementById('itemPower').addEventListener('click', () => {
+        const u = state.units[state.turnIndex];
+        if (state.phase !== 'aim' || !u || u.isAI || u.items.power <= 0 || u.buffPower) return;
+        u.items.power--;
+        u.buffPower = true;
+        showToast('🔥 파워업 적용! (공격력 +30%)', 1200);
+        updateHUD();
+      });
+
+      document.getElementById('itemHeal').addEventListener('click', () => {
+        const u = state.units[state.turnIndex];
+        if (state.phase !== 'aim' || !u || u.isAI || u.items.heal <= 0 || u.hp >= u.maxHp) return;
+        u.items.heal--;
+        const healed = Math.min(25, u.maxHp - u.hp);
+        u.hp += healed;
+        Sound.heal();
+        addPopup(u.x, u.y - 34, `+${healed} 수리`, '#4ade80');
+        updateHUD();
+      });
+
+      // PC 키보드 지원
+      window.addEventListener('keydown', (e) => {
+        if (e.repeat && e.code === 'Space') return;
+        if (e.code === 'ArrowLeft') input.left = true;
+        if (e.code === 'ArrowRight') input.right = true;
+        if (e.code === 'ArrowUp') input.up = true;
+        if (e.code === 'ArrowDown') input.down = true;
+        if (e.code === 'Digit1') document.getElementById('wBtn0').click();
+        if (e.code === 'Digit2') document.getElementById('wBtn1').click();
+        if (e.code === 'Digit3') document.getElementById('wBtn2').click();
+        if (e.code === 'Space') { e.preventDefault(); startCharge(); }
+      });
+
+      window.addEventListener('keyup', (e) => {
+        if (e.code === 'ArrowLeft') input.left = false;
+        if (e.code === 'ArrowRight') input.right = false;
+        if (e.code === 'ArrowUp') input.up = false;
+        if (e.code === 'ArrowDown') input.down = false;
+        if (e.code === 'Space') { e.preventDefault(); endCharge(); }
+      });
+
+      /* ========================
+       * 상단 버튼 & 설정 모달 UI
+       * ======================== */
+      document.getElementById('btnSound').addEventListener('click', (e) => {
+        const on = Sound.toggle();
+        e.currentTarget.textContent = on ? '🔊' : '🔇';
+      });
+
+      document.getElementById('btnMenu').addEventListener('click', () => {
+        document.getElementById('setupModal').classList.remove('hidden');
+      });
+
+      document.getElementById('btnResume').addEventListener('click', () => {
+        document.getElementById('setupModal').classList.add('hidden');
+      });
+
+      document.getElementById('btnStart').addEventListener('click', startGame);
+      document.getElementById('btnRematch').addEventListener('click', startGame);
+      document.getElementById('btnBackSetup').addEventListener('click', () => {
+        document.getElementById('resultModal').classList.add('hidden');
+        document.getElementById('setupModal').classList.remove('hidden');
+      });
+
+      function renderGearSelectors() {
+        const p1Grid = document.getElementById('p1GearGrid');
+        const p2Grid = document.getElementById('p2GearGrid');
+        p1Grid.innerHTML = '';
+        p2Grid.innerHTML = '';
+
+        GEARS.forEach((g, idx) => {
+          const mkCard = (isP2) => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'gear-card';
+            if (!isP2 && config.p1Gear === idx) btn.classList.add('selected');
+            if (isP2 && config.p2Gear === idx) btn.classList.add('p2-selected');
+            btn.innerHTML = `<div class="gear-name">${g.icon} ${g.name} <span style="margin-left:auto;font-size:10px;color:#94a3b8;">HP ${g.hp}</span></div><div class="gear-desc">${g.desc}</div>`;
+            btn.addEventListener('click', () => {
+              if (isP2) config.p2Gear = idx;
+              else config.p1Gear = idx;
+              renderGearSelectors();
+            });
+            return btn;
+          };
+          p1Grid.appendChild(mkCard(false));
+          p2Grid.appendChild(mkCard(true));
+        });
+      }
+
+      document.querySelectorAll('#modeOpts .opt-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          config.mode = btn.dataset.mode;
+          document.querySelectorAll('#modeOpts .opt-btn').forEach((b) => b.classList.toggle('selected', b === btn));
+          document.getElementById('diffWrap').style.display = config.mode === 'ai' ? 'block' : 'none';
+          document.getElementById('p2GearLabel').textContent = config.mode === 'ai' ? 'AI 기어 선택 (빨간 팀)' : 'P2 기어 선택 (빨간 팀)';
+        });
+      });
+
+      document.querySelectorAll('#diffOpts .opt-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          config.diff = btn.dataset.diff;
+          document.querySelectorAll('#diffOpts .opt-btn').forEach((b) => b.classList.toggle('selected', b === btn));
+        });
+      });
+
+      document.querySelectorAll('#mapOpts .opt-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          config.map = btn.dataset.map;
+          document.querySelectorAll('#mapOpts .opt-btn').forEach((b) => b.classList.toggle('selected', b === btn));
+        });
+      });
+
+      renderGearSelectors();
+      // 초기 배경 지형 미리 그리기
+      generateTerrain('hills');
+    })();
+  </script>
+</body>
+</html>
