@@ -1383,7 +1383,6 @@
       <div class="hud-left">
         <div id="turnBadge" class="badge p1">대기 중</div>
         <div id="teamCountBadge" class="badge team" style="display:none;">🔵1:1🔴</div>
-        <div id="dayNightBadge" class="badge day">☀️ 낮</div>
       </div>
 
       <div class="hud-center">
@@ -1465,10 +1464,10 @@
         <!-- 중앙: 맨 위 대형 아이템 바 → 연료/OD → 파워 → 무기 -->
         <div class="center-deck">
           <div id="inGameItemsBar" class="items-top-bar">
-            <button class="item-slot-btn" type="button">-</button>
-            <button class="item-slot-btn" type="button">-</button>
-            <button class="item-slot-btn" type="button">-</button>
-            <button class="item-slot-btn" type="button">-</button>
+            <button id="itemSlot0" class="item-slot-btn" type="button">-</button>
+            <button id="itemSlot1" class="item-slot-btn" type="button">-</button>
+            <button id="itemSlot2" class="item-slot-btn" type="button">-</button>
+            <button id="itemSlot3" class="item-slot-btn" type="button">-</button>
           </div>
 
           <div class="meters-row">
@@ -1716,9 +1715,12 @@
         </div>
 
         <div class="step-card" style="margin-bottom:0;">
-          <strong>Step 3. 고저차 보정: 왜 「− (D + W) × H ÷ 60」 인가요?</strong><br />
-          상대가 나보다 높은 곳(<b>H &gt; 0</b>)에 있으면 포탄이 떨어지다 일찍 착탄해 체공 시간이 <b>H ÷ 57.3 (≈ H ÷ 60)</b> 비율만큼 짧아집니다. 반대로 낮은 곳(<b>H &lt; 0</b>)이면 체공 시간이 그만큼 길어지죠.<br />
-          체공 시간이 변한 비율만큼 거리·바람 효과(<b>D + W</b>)가 달라지므로 <b>−(D + W) × H ÷ 60</b>을 보정해 주면 고저차가 큰 맵에서도 정통 명중합니다!
+          <strong>Step 3. 고저차 보정: 왜 하필 「60」으로 나누나요? (1라디안 = 57.3°의 비밀!)</strong><br />
+          ① 세로 이동식 <b>Δy = V₀·t − ½·g·t²</b>에서 평지 체공 시간은 <b>t₀ = 2V₀/g</b>입니다. 상대가 <b>Δy</b>만큼 높으면 포탄이 떨어지다 일찍 닿아 체공 시간이 <b>δ ≈ Δy/V₀</b>만큼 짧아집니다.<br />
+          ② 체공 시간이 줄어든 <b>비율</b>은 <b>δ / t₀ = Δy / (2V₀²/g)</b>입니다.<br />
+          ③ 한편 우리가 정한 <b>1칸(= 1°)</b>의 실제 길이는 <b>L₁ = (2V₀²/g) × (π/180)</b>입니다. 따라서 높이 <b>Δy = H × L₁</b>을 ②에 대입하면 <b>2V₀²/g</b>가 완전히 약분되고:<br />
+          <div class="step-eq math-expr">체공 시간 변화 비율 = <span class="mv-dy">H</span> × <span class="frac"><span class="frac-top">π</span><span class="frac-bot">180</span></span> = <span class="frac"><span class="frac-top"><span class="mv-dy">H</span></span><span class="frac-bot">57.3</span></span> ≈ <span class="frac"><span class="frac-top"><span class="mv-dy">H</span></span><span class="frac-bot"><b>60</b></span></span></div>
+          ④ 즉 <b>60은 1라디안(180° ÷ π ≈ 57.3°)을 암산하기 쉽게 반올림한 숫자</b>입니다! 체공 시간이 <b>H/60</b> 비율만큼 변하면 가로 식에서 거리(D)와 바람(W) 효과가 함께 <b>(D + W) × H/60</b>만큼 변하므로, 이를 빼주면 고저차가 큰 맵에서도 정확히 명중합니다!
           <div id="guideStep3Live" style="margin-top:5px;font-size:11.5px;color:#fde047;font-weight:700;"></div>
         </div>
       </div>
@@ -1971,6 +1973,20 @@
           itemUse() {
             tone(580, 860, 0.11, 'triangle', 0.11);
           },
+          moveTick(isHover = false) {
+            const now = performance.now();
+            if (Sound._lastMoveMs && now - Sound._lastMoveMs < 115) return;
+            Sound._lastMoveMs = now;
+            if (isHover) {
+              // 호버 스나이퍼: 부드러운 반중력 추진음
+              tone(195, 235, 0.095, 'sine', 0.045);
+              tone(390, 440, 0.08, 'triangle', 0.02);
+            } else {
+              // 궤도 전차: 묵직한 엔진 구동음 + 캐터필러 짤깍임
+              tone(74, 58, 0.095, 'sawtooth', 0.048);
+              noise(0.055, 0.045, 520, 'bandpass');
+            }
+          },
           splash() {
             noise(0.35, 0.22, 950);
             tone(240, 70, 0.3, 'sine', 0.15);
@@ -1994,7 +2010,7 @@
         { id: 'heal',     icon: '✚',  name: '긴급수리', short: '✚ HP+30',  desc: '즉시 내 HP +30 회복' },
         { id: 'shield',   icon: '🛡️', name: '방어막',   short: '🛡️ 쉴드',  desc: '다음 피격 대미지 50% 감소' },
         { id: 'teleport', icon: '🌀', name: '순간이동', short: '🌀 이동탄', desc: '착탄 지점으로 탱크 순간이동' },
-        { id: 'windzero', icon: '🍃', name: '무풍장치', short: '🍃 무풍',   desc: '이번 턴 바람을 0.00으로 고정' },
+        { id: 'windzero', icon: '🍃', name: '무풍장치', short: '🍃 무풍',   desc: '이번 턴 바람을 0으로 고정' },
         { id: 'fuel',     icon: '⛽', name: '터보연료', short: '⛽ 터보',   desc: '연료 100% 충전 + 이동속도 1.6배' },
         { id: 'bigboom',  icon: '💣', name: '확폭탄',   short: '💣 범위+',  desc: '이번 턴 폭발·파괴 반경 +60%' }
       ];
@@ -2257,7 +2273,6 @@
         activeTeam: 0,
         teamCursor: [0, 0],
         turnCount: 1,
-        isNight: false,
         wind: 0,
         mapTheme: 'fortress',
         mapSeed: config.mapSeed,
@@ -3124,7 +3139,6 @@
         state.popups = [];
         state.pendingShots = [];
         state.turnCount = 1;
-        state.isNight = false;
         state.shake = 0;
         state.charging = false;
         state.chargeVal = 0;
@@ -3186,19 +3200,13 @@
         const u = getActiveUnit();
         if (!u || !u.alive) return;
 
-        const cycle = Math.max(3, state.units.length);
-        const nextNight = Math.floor((state.turnCount - 1) / cycle) % 2 === 1;
         if (superSpawnedNames.length > 0) {
           Sound.fanfare();
           showToast(`👑 히든 기어 [슈퍼탱크] 등장! (${superSpawnedNames.join(', ')})`, 2700);
-        } else if (nextNight !== state.isNight) {
-          state.isNight = nextNight;
-          showToast(state.isNight ? '🌙 밤이 되었습니다! (공격력 +10%, 이동효율 -10%)' : '☀️ 낮이 되었습니다! (표준 전투 환경)', 2200);
         } else {
           const myTurnTag = isLocalPlayUnit(u) ? ' — 내 차례!' : '';
           showToast(`${u.name} · ${u.gear.icon}${u.gear.name} 차례${myTurnTag}`, 1500);
         }
-        state.isNight = nextNight;
         state.wind = forcedWind !== null ? forcedWind : rollWind();
 
         u.fuel = 100;
@@ -3318,6 +3326,7 @@
       }
 
       let lastBallisticInfo = null;
+      let lastFormulaKey = '';
 
       function updateBallisticPanel(u) {
         const panel = document.getElementById('ballisticPanel');
@@ -3330,6 +3339,10 @@
         const info = calculateBallisticInfo(u);
         lastBallisticInfo = info;
         if (!info) return;
+
+        const formulaKey = `${info.enemy.idx}|${info.D.toFixed(1)}|${info.H.toFixed(1)}|${info.W}|${info.status}`;
+        if (formulaKey === lastFormulaKey) return;
+        lastFormulaKey = formulaKey;
 
         const dirLabel = info.rawDx >= 0 ? '우' : '좌';
         document.getElementById('balTarget').textContent = `${info.enemy.name}`;
@@ -3433,10 +3446,6 @@
           teamBadge.textContent = `⚔️생존 ${aliveCnt}/${state.units.length}`;
         }
 
-        const dnBadge = document.getElementById('dayNightBadge');
-        dnBadge.textContent = state.isNight ? '🌙 밤(공+10%)' : '☀️ 낮';
-        dnBadge.className = `badge ${state.isNight ? 'night' : 'day'}`;
-
         const wArrow = document.getElementById('windArrow');
         const wVal = document.getElementById('windVal');
         const wFill = document.getElementById('windBarFill');
@@ -3493,21 +3502,20 @@
           }
         });
 
-        // 하단 가운데 윗부분 대형 아이템 바 렌더링
-        const itemsBar = document.getElementById('inGameItemsBar');
-        itemsBar.innerHTML = '';
+        // 하단 가운데 윗부분 대형 아이템 바 (고정 버튼 DOM 재사용 — 클릭 씹힘 방지)
         const displayUnit = (state.onlineMatch && !isLocalPlayUnit(u))
           ? (state.units.find((x) => x.ownerId === myId) || u)
           : u;
 
-        displayUnit.itemSlots.forEach((slot, sIdx) => {
-          const btn = document.createElement('button');
-          btn.type = 'button';
-          btn.className = 'item-slot-btn';
-          const meta = slot.id ? ITEM_MAP[slot.id] : null;
+        for (let sIdx = 0; sIdx < 4; sIdx++) {
+          const btn = document.getElementById(`itemSlot${sIdx}`);
+          if (!btn) continue;
+          const slot = displayUnit.itemSlots[sIdx];
+          const meta = slot && slot.id ? ITEM_MAP[slot.id] : null;
           if (!meta) {
             btn.textContent = '빈 슬롯';
-            btn.classList.add('used');
+            btn.title = '';
+            btn.className = 'item-slot-btn used';
             btn.disabled = true;
           } else {
             btn.textContent = meta.short;
@@ -3521,19 +3529,14 @@
               (slot.id === 'shield' && displayUnit.hasShield);
 
             if (slot.used) {
-              btn.classList.add('used');
+              btn.className = 'item-slot-btn used';
               btn.disabled = true;
             } else {
-              if (isBuffActive) btn.classList.add('active');
+              btn.className = isBuffActive ? 'item-slot-btn active' : 'item-slot-btn';
               btn.disabled = !canControl || displayUnit.idx !== u.idx;
-              btn.addEventListener('click', (e) => {
-                e.currentTarget.blur();
-                useItemSlot(u, sIdx);
-              });
             }
           }
-          itemsBar.appendChild(btn);
-        });
+        }
 
         document.getElementById('btnFire').disabled = !canControl;
         updateBallisticPanel(u);
@@ -3546,7 +3549,7 @@
         if (!u || !u.alive) return;
         const slot = u.itemSlots[slotIdx];
         if (!slot || slot.used || !slot.id) return;
-        if (!fromNetwork && (state.phase !== 'aim' || !isLocalPlayUnit(u))) return;
+        if (!fromNetwork && !u.isAI && (state.phase !== 'aim' || !isLocalPlayUnit(u))) return;
 
         const id = slot.id;
         if (id === 'heal' && u.hp >= u.maxHp) { showToast('체력이 이미 가득 차 있습니다!', 1000); return; }
@@ -3837,7 +3840,6 @@
         state.particles.push({ x, y, vx: 0, vy: 0, life: 0.28, maxLife: 0.28, r: radius, ring: true, color });
 
         const hitRadius = radius + 14;
-        const nightMult = state.isNight ? 1.1 : 1.0;
 
         state.units.forEach((u) => {
           if (!u.alive) return;
@@ -3845,7 +3847,7 @@
           if (dist <= hitRadius) {
             const falloff = 1 - (dist / hitRadius) * 0.65;
             const directBonus = dist < 13 ? 1.15 : 1.0;
-            let dmg = Math.max(4, Math.round(baseDmg * falloff * directBonus * nightMult));
+            let dmg = Math.max(4, Math.round(baseDmg * falloff * directBonus));
             let shieldTag = '';
             if (u.hasShield) {
               dmg = Math.max(2, Math.round(dmg * 0.5));
@@ -3874,13 +3876,12 @@
         carveVerticalBeam(x, 42);
         state.beams.push({ x, width: 44, life: 0.65, maxLife: 0.65 });
 
-        const nightMult = state.isNight ? 1.1 : 1.0;
         state.units.forEach((u) => {
           if (!u.alive) return;
           const distX = Math.abs(u.x - x);
           if (distX <= 36) {
             const factor = 1 - (distX / 36) * 0.45;
-            let dmg = Math.max(12, Math.round(baseDmg * factor * nightMult));
+            let dmg = Math.max(12, Math.round(baseDmg * factor));
             if (u.hasShield) { dmg = Math.round(dmg * 0.5); u.hasShield = false; }
             u.hp = Math.max(0, u.hp - dmg);
             addPopup(u.x, u.y - 34, `⚡-${dmg}`, '#38bdf8');
@@ -3977,10 +3978,10 @@
           if (!climbed) return;
         }
 
+        if (Math.abs(nx - u.x) > 0.01) Sound.moveTick(!!u.gear.hover);
         u.x = nx;
         u.y = ny;
-        const fuelCost = state.isNight ? 0.86 : 0.78;
-        u.fuel = Math.max(0, u.fuel - fuelCost);
+        u.fuel = Math.max(0, u.fuel - 0.78);
       }
 
       function updatePhysics(dt) {
@@ -4362,7 +4363,7 @@
 
       function drawBackground(cw, ch) {
         const pal = TERRAIN_PALETTES[state.mapTheme] || TERRAIN_PALETTES.fortress;
-        const stops = state.isNight ? pal.skyNight : pal.skyDay;
+        const stops = pal.skyDay;
         const grad = ctx.createLinearGradient(0, 0, 0, ch);
         grad.addColorStop(0, stops[0]);
         grad.addColorStop(0.62, stops[1]);
@@ -4370,17 +4371,8 @@
         ctx.fillStyle = grad;
         ctx.fillRect(0, 0, cw, ch);
 
-        if (state.isNight) {
-          state.stars.forEach((s) => {
-            ctx.fillStyle = `rgba(255,255,255,${s.a})`;
-            ctx.beginPath(); ctx.arc(s.x * cw, s.y * ch, s.r, 0, Math.PI * 2); ctx.fill();
-          });
-          ctx.fillStyle = '#fef9c3';
-          ctx.beginPath(); ctx.arc(cw * 0.88, Math.min(58, ch * 0.16), 17, 0, Math.PI * 2); ctx.fill();
-        } else {
-          ctx.fillStyle = pal.isLava ? 'rgba(251, 146, 60, 0.8)' : 'rgba(254, 240, 138, 0.85)';
-          ctx.beginPath(); ctx.arc(cw * 0.88, Math.min(60, ch * 0.16), 19, 0, Math.PI * 2); ctx.fill();
-        }
+        ctx.fillStyle = pal.isLava ? 'rgba(251, 146, 60, 0.8)' : 'rgba(254, 240, 138, 0.85)';
+        ctx.beginPath(); ctx.arc(cw * 0.88, Math.min(60, ch * 0.16), 19, 0, Math.PI * 2); ctx.fill();
       }
 
       function drawBarrelByGear(u, muzzle, hoverOff, nowSec) {
@@ -4787,7 +4779,7 @@
         ctx.scale(scale, scale);
 
         // 구름
-        ctx.fillStyle = state.isNight ? 'rgba(148, 163, 184, 0.14)' : 'rgba(255, 255, 255, 0.55)';
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.55)';
         state.clouds.forEach((c) => {
           ctx.beginPath();
           ctx.ellipse(c.x, c.y, c.w * 0.5, 16, 0, 0, Math.PI * 2);
@@ -4944,6 +4936,15 @@
           u.weaponIdx = i;
           maybeSendTurnPose(u, true);
           updateHUD();
+        });
+      });
+
+      [0, 1, 2, 3].forEach((sIdx) => {
+        document.getElementById(`itemSlot${sIdx}`).addEventListener('click', (e) => {
+          e.currentTarget.blur();
+          const u = getActiveUnit();
+          if (state.phase !== 'aim' || !isLocalPlayUnit(u)) return;
+          useItemSlot(u, sIdx);
         });
       });
 
