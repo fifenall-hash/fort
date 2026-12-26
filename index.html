@@ -2362,6 +2362,8 @@
           applyNetworkUseItem(msg);
         } else if (t === 'FIRE' && msg.matchId === state.matchId) {
           applyNetworkFire(msg);
+        } else if (t === 'UNIT_FELL' && msg.matchId === state.matchId) {
+          applyNetworkUnitFell(msg);
         } else if (t === 'TURN_NEXT' && msg.matchId === state.matchId) {
           applyNetworkTurnNext(msg);
         } else if (t === 'GAME_OVER' && msg.matchId === state.matchId) {
@@ -3529,6 +3531,37 @@
         fireWeapon(u, msg.power, true, msg.shotSeed || 1234);
       }
 
+      function applyNetworkUnitFell(msg) {
+        const u = state.units[msg.unitIdx];
+        if (!u) return;
+        if (u.alive) {
+          u.x = msg.x;
+          u.y = msg.y;
+          u.alive = false;
+          u.hp = 0;
+          Sound.splash();
+          addPopup(u.x, WORLD_H - 36, '🌊 번지 추락!', '#38bdf8');
+          for (let i = 0; i < 18; i++) {
+            state.particles.push({
+              x: u.x, y: WORLD_H - 6,
+              vx: (Math.random() - 0.5) * 6,
+              vy: -2.5 - Math.random() * 5,
+              life: 0.6, maxLife: 0.6, r: 3.5, color: '#7dd3fc'
+            });
+          }
+        }
+        const active = getActiveUnit();
+        const aliveTeams = new Set(state.units.filter((x) => x.alive).map((x) => x.team));
+        if ((state.phase === 'aim' || state.phase === 'ai') && (aliveTeams.size <= 1 || (active && !active.alive))) {
+          state.charging = false;
+          document.getElementById('btnFire').classList.remove('charging');
+          state.phase = 'settling';
+          state.settleTimer = 0.55;
+        }
+        renderPresenceLists();
+        updateHUD();
+      }
+
       function applyNetworkTurnNext(msg) {
         if (Array.isArray(msg.unitsSnap)) {
           msg.unitsSnap.forEach((s) => {
@@ -3875,6 +3908,7 @@
         if (state.shake > 0) state.shake = Math.max(0, state.shake - dt * 28);
 
         let anyFalling = false;
+        let anyFellThisTick = false;
         state.units.forEach((u) => {
           if (!u.alive) return;
           if (!isSolid(u.x, u.y + 1)) {
@@ -3891,8 +3925,10 @@
           u.slope = getSlopeAngle(u.x, u.y);
 
           if (u.y > WORLD_H + 14) {
+            const wasLocalOwner = state.onlineMatch && !u.isAI && u.ownerId === myId;
             u.alive = false;
             u.hp = 0;
+            anyFellThisTick = true;
             Sound.splash();
             addPopup(u.x, WORLD_H - 36, '🌊 번지 추락!', '#38bdf8');
             for (let i = 0; i < 18; i++) {
@@ -3903,14 +3939,33 @@
                 life: 0.6, maxLife: 0.6, r: 3.5, color: '#7dd3fc'
               });
             }
+            if (wasLocalOwner) {
+              sendNet('UNIT_FELL', { matchId: state.matchId, unitIdx: u.idx, x: u.x, y: u.y });
+            }
           }
         });
 
         const active = getActiveUnit();
 
+        // 자기 턴 이동 중 추락(또는 팀 전멸) 시 즉시 정산/종료 단계로 전환
+        if ((state.phase === 'aim' || state.phase === 'ai') && !anyFalling) {
+          const aliveTeamsNow = new Set(state.units.filter((x) => x.alive).map((x) => x.team));
+          if (aliveTeamsNow.size <= 1 || (active && !active.alive)) {
+            state.charging = false;
+            document.getElementById('btnFire').classList.remove('charging');
+            state.phase = 'settling';
+            state.settleTimer = 0.65;
+            renderPresenceLists();
+            updateHUD();
+          }
+        } else if (anyFellThisTick) {
+          renderPresenceLists();
+          updateHUD();
+        }
+
         // 로컬 플레이어 조작 처리
         if (state.phase === 'aim' && active && isLocalPlayUnit(active)) {
-          let movedOrChanged = false;
+          let movedOrChanged = active.vy > 0.2;
           if (input.left) { moveUnit(active, -1); movedOrChanged = true; }
           if (input.right) { moveUnit(active, 1); movedOrChanged = true; }
           if (input.up) { active.angle = clamp(active.angle + 0.85, -15, 90); movedOrChanged = true; }
