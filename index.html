@@ -1345,7 +1345,7 @@
             <div class="wind-bar-center"></div>
             <div id="windBarFill" class="wind-bar-fill"></div>
           </div>
-          <span id="windVal">0.0</span>
+          <span id="windVal">0.00</span>
         </div>
       </div>
 
@@ -1377,7 +1377,7 @@
             <span class="bal-chip"><span class="k">Δx:</span> <span id="balDx" class="v mv-dx">0</span></span>
             <span class="bal-chip"><span class="k">Δy:</span> <span id="balDy" class="v mv-dy">0</span></span>
             <span class="bal-chip"><span class="k">θ:</span> <span id="balTheta" class="v mv-th">45°</span></span>
-            <span class="bal-chip"><span class="k">💨W(바람):</span> <span id="balWind" class="v mv-aw">0.0</span></span>
+            <span class="bal-chip"><span class="k">💨W(바람):</span> <span id="balWind" class="v mv-aw">0.00</span></span>
             <span id="balPowerChip" class="bal-chip hit"><span class="k">⚡명중파워:</span> <span id="balPower" class="v">-</span></span>
           </div>
           <div class="bal-actions">
@@ -1441,8 +1441,8 @@
             <div class="power-ticks"></div>
             <div id="powerPrev" class="power-prev"></div>
             <div class="power-label">
-              <span>POWER <small id="powerPrevLabel" style="color:#cbd5e1;font-weight:700;"></small></span>
-              <span id="powerText" class="power-val-big">0.0%</span>
+              <span>POWER(초속도) <small id="powerPrevLabel" style="color:#cbd5e1;font-weight:700;"></small></span>
+              <span id="powerText" class="power-val-big">0.0</span>
             </div>
           </div>
           <div class="power-scale">
@@ -1616,8 +1616,7 @@
       </div>
 
       <div class="guide-section">
-        <div class="guide-h3">2️⃣ 기호 설명 — 필드 값 4개 &amp; 게임·무기 상수 3개</div>
-        <div style="font-size:11px;font-weight:800;color:#7dd3fc;margin:2px 0 4px;">📍 필드 화면에서 매 턴 바뀌는 4가지 값</div>
+        <div class="guide-h3">2️⃣ 화면에 보이는 4가지 값만으로 바로 계산합니다</div>
         <table class="guide-var-table" style="margin-bottom:8px;">
           <thead>
             <tr>
@@ -1628,69 +1627,48 @@
           </thead>
           <tbody id="guideVarTbody"></tbody>
         </table>
-        <div style="font-size:11px;font-weight:800;color:#fdba74;margin:6px 0 4px;">⚙️ 게임 규칙과 무기 특성으로 정해지는 3가지 고정 상수</div>
-        <table class="guide-var-table">
-          <thead>
-            <tr>
-              <th style="width:54px;">기호</th>
-              <th style="width:105px;">현재 값</th>
-              <th>쉬운 설명</th>
-            </tr>
-          </thead>
-          <tbody id="guideConstTbody"></tbody>
-        </table>
-      </div>
-
-      <div class="guide-section">
-        <div class="guide-h3">3️⃣ 특히 헷갈리기 쉬운 V(무기 기준 탄속)와 k(바람계수), 왜 있나요?</div>
-        <div class="step-card" style="border-left-color:#fdba74;">
-          <strong>🚀 V (무기 기준 탄속)는 왜 있나요? — "속도"를 "파워 %"로 바꾸기 위해서!</strong><br />
-          물리 공식으로 먼저 구해지는 값은 <b>"포탄이 출발해야 하는 실제 속도(v₀)"</b>입니다. 그런데 우리가 조작하는 건 속도가 아니라 <b>파워 게이지 0~100%</b>죠.<br />
-          그래서 <b>"필요한 속도(v₀)가 이 무기 100% 풀파워 속도(V)의 몇 %인가?"</b>로 환산하려고 맨 앞에 <b>100 ÷ V</b>를 곱합니다.<br />
-          <span style="color:#cbd5e1;font-size:11px;">• <b>일반포(표준):</b> V = 16.4 (1.0배)<br />• <b>발로그 파쇄탄:</b> 묵직한 공성탄이라 약간 느려 <b>V = 15.744</b>(16.4×0.96) → 같은 거리를 쏴도 파워를 조금 더 채워야 함!<br />• <b>호버 스나이퍼 정밀포:</b> 고속 레일건이라 빨라 <b>V = 18.368</b>(16.4×1.12) → 같은 거리도 파워를 덜 채우고 명중!</span>
-        </div>
-        <div class="step-card" style="border-left-color:#6ee7b7;margin-bottom:0;">
-          <strong>💨 k (바람계수)는 왜 있나요? — "화면 바람 눈금(W)"을 "실제 밀리는 힘"으로 바꾸기 위해서!</strong><br />
-          상단 HUD의 바람 숫자 <b>W</b>(−9.0 ~ +9.0)는 사람이 보기 편하게 만든 눈금입니다. 이 숫자를 그대로 매 프레임(1초에 60번) 포탄 속도에 더하면 포탄이 순식간에 화면 밖으로 날아가 버립니다.<br />
-          그래서 게임 엔진은 <b>W에 기본 환산값 0.011</b>을 곱해 적당한 바람 가속도로 바꾸고, 여기에 <b>무기별 바람 저항</b>까지 곱해 최종 바람계수 <b>k</b>를 만듭니다.<br />
-          <span style="color:#cbd5e1;font-size:11px;">• <b>일반포 / 파쇄탄:</b> 바람을 100% 그대로 받음 → <b>k = 0.011</b> (0.011×1.0)<br />• <b>호버 스나이퍼 정밀포:</b> 날렵해 바람 영향을 35%만 받음 → <b>k = 0.00385</b> (0.011×0.35) → 강풍에도 덜 흔들림!<br />• <b>발로그 지진탄:</b> 덩치가 커서 바람을 105% 받음 → <b>k = 0.01155</b> (0.011×1.05)</span>
+        <div style="font-size:11.5px;color:#bae6fd;background:#1e293b;border:1px solid #334155;border-radius:8px;padding:7px 9px;line-height:1.5;">
+          <strong>⚙️ 깔끔한 물리 단위 전제 (모든 무기 공통)</strong><br />
+          • <b>중력가속도 = 1</b> (별도 상수 없음)<br />
+          • <b>파워 P = 출발 초속도 v₀</b> (0 ~ 100 · 별도 탄속 변환 V 없음)<br />
+          • <b>바람 W = 가로 바람가속도</b> (−0.40 ~ +0.40 · 별도 바람계수 k 없음, 예: W = +0.20이면 중력의 20% 힘으로 순풍)
         </div>
       </div>
 
       <div class="guide-section">
-        <div class="guide-h3">4️⃣ 수식을 직관적으로 이해하는 팁</div>
+        <div class="guide-h3">3️⃣ 수식을 직관적으로 이해하는 팁</div>
         <ul id="guideTipsList" style="margin:0;padding-left:18px;font-size:12px;line-height:1.6;color:#e2e8f0;">
-          <li><strong>분자 <span class="mv-g">g</span>·<span class="mv-dx">Δx</span> + <span class="mv-aw">k·W</span>·<span class="mv-dy">Δy</span></strong>: 상대가 멀수록(<span class="mv-dx">Δx</span>↑) 더 큰 파워가 필요합니다.</li>
+          <li><strong>분자 <span class="mv-dx">Δx</span> + <span class="mv-aw">W</span>·<span class="mv-dy">Δy</span></strong>: 상대가 멀수록(<span class="mv-dx">Δx</span>↑) 더 큰 파워(초속도)가 필요합니다.</li>
           <li><strong>루트 안 첫째 괄호 (<span class="mv-dx">Δx</span>·sin<span class="mv-th">θ</span> − <span class="mv-dy">Δy</span>·cos<span class="mv-th">θ</span>)</strong>: 포신 직선이 상대보다 위로 향해 있어야 포탄이 중력으로 떨어지며 명중합니다. 이 값이 0 이하면 각도를 올려야 합니다!</li>
-          <li><strong>루트 안 둘째 괄호 (<span class="mv-g">g</span>·cos<span class="mv-th">θ</span> + <span class="mv-aw">k·W</span>·sin<span class="mv-th">θ</span>)</strong>: <span class="mv-aw">순풍(W &gt; 0)</span>이면 분모가 커져서 필요한 파워가 줄어들고, <span class="mv-aw">역풍(W &lt; 0)</span>이면 분모가 작아져서 더 세게 쏴야 합니다.</li>
+          <li><strong>루트 안 둘째 괄호 (cos<span class="mv-th">θ</span> + <span class="mv-aw">W</span>·sin<span class="mv-th">θ</span>)</strong>: <span class="mv-aw">순풍(W &gt; 0)</span>이면 분모가 커져서 필요한 파워가 줄어들고, <span class="mv-aw">역풍(W &lt; 0)</span>이면 분모가 작아져서 더 세게 쏴야 합니다.</li>
         </ul>
       </div>
 
       <div class="guide-section">
-        <div class="guide-h3">5️⃣ 이 공식은 어떻게 유도되나요? (4단계)</div>
+        <div class="guide-h3">4️⃣ 이 공식은 어떻게 유도되나요? (4단계)</div>
 
         <div class="step-card">
           <strong>Step 1. 포탄의 가로·세로 이동 식 세우기</strong><br />
-          출발 속도 <b>v₀</b>, 각도 <b>θ</b>로 쏘면 시간 <b>t</b> 뒤에 가로로는 등속 + 바람 밀림(<b>k·W</b>), 세로로는 상승 − 중력 낙하(<b>g</b>)만큼 이동합니다.
+          중력이 <b>1</b>, 파워 <b>P</b>가 곧 출발 초속도, 바람 <b>W</b>가 곧 가로 가속도이므로 시간 <b>t</b> 뒤의 위치 식이 아주 단순해집니다.
           <div id="guideStep1Eq" class="step-eq math-expr"></div>
         </div>
 
         <div class="step-card">
-          <strong>Step 2. 출발 속도 v₀를 없애서 체공 시간 t 구하기</strong><br />
-          ①번 식에 <b>sinθ</b>를 곱하고 ②번 식에 <b>cosθ</b>를 곱해 서로 빼면, 두 식의 <b>v₀·sinθ·cosθ·t</b>가 정확히 지워집니다!
+          <strong>Step 2. 파워 P를 없애서 체공 시간 t 구하기</strong><br />
+          ①번 식에 <b>sinθ</b>를 곱하고 ②번 식에 <b>cosθ</b>를 곱해 서로 빼면, 두 식의 <b>P·sinθ·cosθ·t</b>가 정확히 지워집니다!
           <div id="guideStep2Eq" class="step-eq math-expr"></div>
           <div id="guideStep2Live" style="margin-top:4px;font-size:11px;color:#7dd3fc;"></div>
         </div>
 
         <div class="step-card">
-          <strong>Step 3. t² 항을 없애서 v₀·t 식 만들기</strong><br />
-          이번엔 ①번 식에 <b>g</b>를, ②번 식에 <b>k·W</b>를 곱해 서로 더하면, <b>+½·g·k·W·t²</b>와 <b>−½·g·k·W·t²</b>가 마법처럼 상쇄됩니다!
+          <strong>Step 3. t² 항을 없애서 P·t 식 만들기</strong><br />
+          ①번 식에 ②번 식×<b>W</b>를 더하면, <b>+½·W·t²</b>와 <b>−½·W·t²</b>가 마법처럼 상쇄됩니다!
           <div id="guideStep3Eq" class="step-eq math-expr"></div>
         </div>
 
         <div class="step-card" style="margin-bottom:0;">
-          <strong>Step 4. Step 2의 t를 Step 3에 넣고 파워(%)로 바꾸기</strong><br />
-          Step 3을 <b>v₀</b>에 대해 정리한 뒤 Step 2의 <b>t</b>를 대입하고, 무기 기준 탄속 <b>V</b>로 나누어 <b>× 100</b>(<b>P = 100·v₀ / V</b>)하면 최종 명중 파워 공식이 완성됩니다!
+          <strong>Step 4. Step 2의 t를 Step 3에 넣으면 최종 공식 완성!</strong><br />
+          Step 3을 <b>P</b>에 대해 정리한 뒤 Step 2의 <b>t</b>를 대입하면 추가 환산 없이 곧바로 <b>명중 파워 P</b>가 나옵니다!
           <div id="guideStep4Live" style="margin-top:5px;font-size:11.5px;color:#fde047;font-weight:700;"></div>
         </div>
       </div>
@@ -1911,7 +1889,7 @@
           weapons: [
             { name: '일반포', dmg: 26, radius: 30, speedScale: 1.0, windScale: 1.0, count: 1, kind: 'normal', color: '#fef08a' },
             { name: '더블샷', dmg: 17, radius: 22, speedScale: 1.0, windScale: 1.0, count: 2, kind: 'burst', color: '#7dd3fc' },
-            { name: '메가버스트', dmg: 52, radius: 64, speedScale: 1.0, windScale: 0.85, count: 1, kind: 'mega', color: '#e879f9', isOD: true }
+            { name: '메가버스트', dmg: 52, radius: 64, speedScale: 1.0, windScale: 1.0, count: 1, kind: 'mega', color: '#e879f9', isOD: true }
           ]
         },
         {
@@ -1925,9 +1903,9 @@
           trimColor: '#9a3412',
           muzzleLen: 18,
           weapons: [
-            { name: '파쇄탄', dmg: 24, radius: 40, speedScale: 0.96, windScale: 1.0, count: 1, kind: 'normal', color: '#fdba74' },
-            { name: '지진탄', dmg: 20, radius: 58, speedScale: 0.95, windScale: 1.05, count: 1, kind: 'quake', color: '#f97316' },
-            { name: '땅굴폭격', dmg: 24, radius: 60, speedScale: 0.98, windScale: 0.9, count: 3, kind: 'burst', color: '#ef4444', isOD: true }
+            { name: '파쇄탄', dmg: 24, radius: 40, speedScale: 1.0, windScale: 1.0, count: 1, kind: 'normal', color: '#fdba74' },
+            { name: '지진탄', dmg: 20, radius: 58, speedScale: 1.0, windScale: 1.0, count: 1, kind: 'quake', color: '#f97316' },
+            { name: '땅굴폭격', dmg: 24, radius: 60, speedScale: 1.0, windScale: 1.0, count: 3, kind: 'burst', color: '#ef4444', isOD: true }
           ]
         },
         {
@@ -1943,14 +1921,14 @@
           weapons: [
             { name: '소이탄', dmg: 28, radius: 32, speedScale: 1.0, windScale: 1.0, count: 1, kind: 'fire', color: '#fb7185' },
             { name: '3발확산', dmg: 14, radius: 22, speedScale: 1.0, windScale: 1.0, count: 3, kind: 'spread', color: '#facc15' },
-            { name: '메테오', dmg: 17, radius: 32, speedScale: 1.0, windScale: 0.9, count: 1, kind: 'meteor', color: '#fb923c', isOD: true }
+            { name: '메테오', dmg: 17, radius: 32, speedScale: 1.0, windScale: 1.0, count: 1, kind: 'meteor', color: '#fb923c', isOD: true }
           ]
         },
         {
           id: 'hover',
           name: '호버 스나이퍼',
           icon: '🛰️',
-          desc: '공중부양 레일건 · 바람 저항 & 궤도빔',
+          desc: '공중부양 레일건 · 고속 기동 & 궤도빔',
           hp: 105,
           moveSpeed: 1.75,
           bodyColor: '#8b5cf6',
@@ -1958,9 +1936,9 @@
           hover: true,
           muzzleLen: 25,
           weapons: [
-            { name: '고속탄', dmg: 25, radius: 24, speedScale: 1.08, windScale: 0.45, count: 1, kind: 'sniper', color: '#c4b5fd' },
-            { name: '정밀포', dmg: 32, radius: 20, speedScale: 1.12, windScale: 0.35, count: 1, kind: 'sniper', color: '#34d399' },
-            { name: '오비탈빔', dmg: 50, radius: 36, speedScale: 1.06, windScale: 0.4, count: 1, kind: 'orbital', color: '#38bdf8', isOD: true }
+            { name: '고속탄', dmg: 25, radius: 24, speedScale: 1.0, windScale: 1.0, count: 1, kind: 'sniper', color: '#c4b5fd' },
+            { name: '정밀포', dmg: 32, radius: 20, speedScale: 1.0, windScale: 1.0, count: 1, kind: 'sniper', color: '#34d399' },
+            { name: '오비탈빔', dmg: 50, radius: 36, speedScale: 1.0, windScale: 1.0, count: 1, kind: 'orbital', color: '#38bdf8', isOD: true }
           ]
         },
         {
@@ -1975,9 +1953,9 @@
           hidden: true,
           muzzleLen: 24,
           weapons: [
-            { name: '슈퍼포탄', dmg: 34, radius: 40, speedScale: 1.04, windScale: 0.8, count: 1, kind: 'normal', color: '#fef08a' },
-            { name: '슈퍼3연발', dmg: 18, radius: 26, speedScale: 1.04, windScale: 0.85, count: 3, kind: 'burst', color: '#fbbf24' },
-            { name: '하이퍼캐논', dmg: 68, radius: 76, speedScale: 1.05, windScale: 0.7, count: 1, kind: 'mega', color: '#fde047', isOD: true }
+            { name: '슈퍼포탄', dmg: 34, radius: 40, speedScale: 1.0, windScale: 1.0, count: 1, kind: 'normal', color: '#fef08a' },
+            { name: '슈퍼3연발', dmg: 18, radius: 26, speedScale: 1.0, windScale: 1.0, count: 3, kind: 'burst', color: '#fbbf24' },
+            { name: '하이퍼캐논', dmg: 68, radius: 76, speedScale: 1.0, windScale: 1.0, count: 1, kind: 'mega', color: '#fde047', isOD: true }
           ]
         }
       ];
@@ -2043,13 +2021,16 @@
       }
 
       /* ========================
-       * 전장 & 물리 상수
+       * 전장 & 정규화 물리 상수 (g = 1, P = v₀, W = a_w · 체감 100% 동일)
        * ======================== */
       const WORLD_W = 1000;
       const WORLD_H = 540;
-      const GRAVITY = 0.25;
-      const MAX_LAUNCH_SPEED = 16.4;
-      const WIND_ACCEL = 0.011;
+      const GRAVITY = 0.25;                                       // 캔버스 내부 중력 (px/frame², 표시 단위 g = 1)
+      const MAX_LAUNCH_SPEED = 16.4;                              // 캔버스 내부 100파워 탄속 (px/frame, 표시 단위 P = v₀ ∈ [0,100])
+      const UNIT_PX = (MAX_LAUNCH_SPEED / 100) ** 2 / GRAVITY;    // 0.107584 px = 1 물리 거리 단위
+      const UNIT_FRAMES = (MAX_LAUNCH_SPEED / 100) / GRAVITY;     // 0.656 frame = 1 물리 시간 단위
+      const WIND_MAX = 0.40;                                      // 표시 바람가속도 최대치 (±0.40, 기존 ±9.0 바람과 동일 체감)
+      const WIND_ACCEL = GRAVITY;                                 // 내부 바람가속도 = state.wind × GRAVITY (표시 단위 a_w = W, k = 1)
       const FIXED_DT = 1 / 60;
 
       const canvas = document.getElementById('gameCanvas');
@@ -2984,8 +2965,10 @@
       }
 
       function rollWind() {
-        const w = Math.round((Math.random() * 18 - 9) * 10) / 10;
-        return Math.abs(w) < 0.5 ? 0 : w;
+        // -0.40 ~ +0.40 (0.02 단위, 기존 ±9.0 바람과 체감 세기 동일)
+        const step = Math.round(Math.random() * 40 - 20);
+        const w = Math.round(step * 2) / 100;
+        return Math.abs(w) < 0.02 ? 0 : w;
       }
 
       function applyNetworkGameStart(p) {
@@ -3135,45 +3118,41 @@
         const rawDx = targetX - muzzle.x;
         const absDx = Math.abs(rawDx);
         const forwardDx = rawDx * u.facing;
-        const dy = muzzle.y - targetY; // 적이 높으면 +, 낮으면 -
+        const dyPx = muzzle.y - targetY; // 적이 높으면 +, 낮으면 -
 
-        const axWorld = state.wind * WIND_ACCEL * w.windScale;
-        const awForward = axWorld * u.facing;
-        const vMaxEff = MAX_LAUNCH_SPEED * w.speedScale;
         const thetaRad = u.angle * Math.PI / 180;
         const sinT = Math.sin(thetaRad);
         const cosT = Math.cos(thetaRad);
 
+        // 정규화 물리 단위 (g = 1, V = 1 [P = v₀], k = 1 [a_w = W])
         const calcFacing = forwardDx >= 0 ? u.facing : -u.facing;
-        const calcDx = absDx;
-        const windEff = Math.round(state.wind * calcFacing * 10) / 10; // 표적 기준 순풍 +, 역풍 -
-        const windCoeff = Number((WIND_ACCEL * w.windScale).toFixed(5));
-        const maxSpeedVal = Number((MAX_LAUNCH_SPEED * w.speedScale).toFixed(3));
-        const calcAw = windEff * windCoeff;
+        const dxUnit = absDx / UNIT_PX;
+        const dyUnit = dyPx / UNIT_PX;
+        const windEff = Math.round(state.wind * calcFacing * 100) / 100; // 표적 기준 순풍 +, 역풍 -
 
-        const termA = calcDx * sinT - dy * cosT;
-        const termB = GRAVITY * cosT + calcAw * sinT;
-        const topVal = GRAVITY * calcDx + calcAw * dy;
+        const termA = dxUnit * sinT - dyUnit * cosT;
+        const termB = cosT + windEff * sinT;
+        const topVal = dxUnit + windEff * dyUnit;
 
         let status = 'ok';
-        let tFlight = null;
+        let tUnit = null;
+        let tFrames = null;
         let denomSqrt = null;
-        let v0 = null;
         let powerPct = null;
 
         if (termA <= 0) {
           status = 'low_angle';
-        } else if (termB <= 0.0005) {
+        } else if (termB <= 0.002) {
           status = 'headwind';
         } else {
-          tFlight = Math.sqrt((2 * termA) / termB);
+          tUnit = Math.sqrt((2 * termA) / termB);
+          tFrames = tUnit * UNIT_FRAMES;
           denomSqrt = Math.sqrt(2 * termA * termB);
-          v0 = topVal / denomSqrt;
-          if (v0 <= 0) {
+          powerPct = topVal / denomSqrt;
+          if (powerPct <= 0) {
             status = 'tailwind_zero';
             powerPct = 8;
           } else {
-            powerPct = (100 / vMaxEff) * v0;
             if (forwardDx < 0) status = 'turn';
             else if (powerPct > 100) status = 'over';
           }
@@ -3182,16 +3161,11 @@
         return {
           enemy,
           rawDx,
-          absDx,
           forwardDx,
-          dy,
+          dxUnit,
+          dyUnit,
           wind: state.wind,
           windEff,
-          windCoeff,
-          maxSpeedVal,
-          awForward,
-          calcAw,
-          vMaxEff,
           angleDeg: u.angle,
           sinT,
           cosT,
@@ -3199,41 +3173,34 @@
           termB,
           topVal,
           denomSqrt,
-          tFlight,
-          v0,
+          tUnit,
+          tFrames,
           powerPct,
-          status,
-          weaponName: w.name,
-          weaponWindScale: w.windScale,
-          weaponSpeedScale: w.speedScale
+          status
         };
       }
 
       function buildOrigFormulaHtml() {
         return `
           <span><b>P</b> =</span>
-          <span class="frac"><span class="frac-top">100</span><span class="frac-bot"><span class="mv-vm">V</span></span></span>
-          <span>×</span>
           <span class="frac">
-            <span class="frac-top"><span class="mv-g">g</span>·<span class="mv-dx">Δx</span> + <span class="mv-aw">k·W</span>·<span class="mv-dy">Δy</span></span>
+            <span class="frac-top"><span class="mv-dx">Δx</span> + <span class="mv-aw">W</span>·<span class="mv-dy">Δy</span></span>
             <span class="frac-bot">
               <span class="sqrt-box">
                 <span class="sqrt-rad">√</span>
-                <span class="sqrt-body">2(<span class="mv-dx">Δx</span>·sin<span class="mv-th">θ</span> − <span class="mv-dy">Δy</span>·cos<span class="mv-th">θ</span>)(<span class="mv-g">g</span>·cos<span class="mv-th">θ</span> + <span class="mv-aw">k·W</span>·sin<span class="mv-th">θ</span>)</span>
+                <span class="sqrt-body">2(<span class="mv-dx">Δx</span>·sin<span class="mv-th">θ</span> − <span class="mv-dy">Δy</span>·cos<span class="mv-th">θ</span>)(cos<span class="mv-th">θ</span> + <span class="mv-aw">W</span>·sin<span class="mv-th">θ</span>)</span>
               </span>
             </span>
           </span>`;
       }
 
       function buildCurrentFormulaHtml(info) {
-        const dxR = Math.round(info.absDx);
-        const dyR = Math.round(info.dy);
+        const dxR = Math.round(info.dxUnit);
+        const dyR = Math.round(info.dyUnit);
         const dyFmt = dyR < 0 ? `(${dyR})` : `${dyR}`;
         const thR = Math.round(info.angleDeg);
-        const wNum = info.windEff.toFixed(1);
+        const wNum = info.windEff.toFixed(2);
         const wFmt = info.windEff < 0 ? `(${wNum})` : `${wNum}`;
-        const wc = info.windCoeff;
-        const vm = info.maxSpeedVal;
 
         let resultHtml = '';
         if (info.status === 'low_angle') {
@@ -3241,24 +3208,22 @@
         } else if (info.status === 'headwind') {
           resultHtml = `<span>= <b style="color:#fb923c;">계산불가 (강한 역풍 · 각도 ▼)</b></span>`;
         } else if (info.status === 'tailwind_zero') {
-          resultHtml = `<span>≈ <b class="mv-res">8.0%</b> (초강순풍)</span>`;
+          resultHtml = `<span>≈ <b class="mv-res">8.0</b> (초강순풍)</span>`;
         } else {
           const extra = info.status === 'turn'
             ? ' (방향전환 필요)'
             : (info.status === 'over' ? ' (사거리 초과)' : '');
-          resultHtml = `<span>= <b class="mv-res">${info.powerPct.toFixed(1)}%</b>${extra ? `<small style="color:#fb923c;">${extra}</small>` : ''}</span>`;
+          resultHtml = `<span>= <b class="mv-res">${info.powerPct.toFixed(1)}</b>${extra ? `<small style="color:#fb923c;">${extra}</small>` : ''}</span>`;
         }
 
         return `
           <span><b>P</b> =</span>
-          <span class="frac"><span class="frac-top">100</span><span class="frac-bot"><span class="mv-vm">${vm}</span></span></span>
-          <span>×</span>
           <span class="frac">
-            <span class="frac-top"><span class="mv-g">0.25</span>·<span class="mv-dx">${dxR}</span> + <span class="mv-aw">${wc}·${wFmt}</span>·<span class="mv-dy">${dyFmt}</span></span>
+            <span class="frac-top"><span class="mv-dx">${dxR}</span> + <span class="mv-aw">${wFmt}</span>·<span class="mv-dy">${dyFmt}</span></span>
             <span class="frac-bot">
               <span class="sqrt-box">
                 <span class="sqrt-rad">√</span>
-                <span class="sqrt-body">2(<span class="mv-dx">${dxR}</span>·sin<span class="mv-th">${thR}°</span> − <span class="mv-dy">${dyFmt}</span>·cos<span class="mv-th">${thR}°</span>)(<span class="mv-g">0.25</span>·cos<span class="mv-th">${thR}°</span> + <span class="mv-aw">${wc}·${wFmt}</span>·sin<span class="mv-th">${thR}°</span>)</span>
+                <span class="sqrt-body">2(<span class="mv-dx">${dxR}</span>·sin<span class="mv-th">${thR}°</span> − <span class="mv-dy">${dyFmt}</span>·cos<span class="mv-th">${thR}°</span>)(cos<span class="mv-th">${thR}°</span> + <span class="mv-aw">${wFmt}</span>·sin<span class="mv-th">${thR}°</span>)</span>
               </span>
             </span>
           </span>
@@ -3281,15 +3246,15 @@
 
         const dirLabel = info.rawDx >= 0 ? '우' : '좌';
         document.getElementById('balTarget').textContent = `${info.enemy.name}`;
-        document.getElementById('balDx').textContent = `${Math.round(info.absDx)}px(${dirLabel})`;
-        document.getElementById('balDy').textContent = `${info.dy >= 0 ? '+' : ''}${Math.round(info.dy)}px`;
+        document.getElementById('balDx').textContent = `${Math.round(info.dxUnit)}(${dirLabel})`;
+        document.getElementById('balDy').textContent = `${info.dyUnit >= 0 ? '+' : ''}${Math.round(info.dyUnit)}`;
         document.getElementById('balTheta').textContent = `${Math.round(info.angleDeg)}°`;
 
-        let windTxt = '0.0 (무풍)';
-        if (Math.abs(info.windEff) > 0.01) {
+        let windTxt = '0.00 (무풍)';
+        if (Math.abs(info.windEff) > 0.001) {
           const sign = info.windEff > 0 ? '+' : '';
           const flow = info.windEff > 0 ? '순풍' : '역풍';
-          windTxt = `${sign}${info.windEff.toFixed(1)}(${flow})`;
+          windTxt = `${sign}${info.windEff.toFixed(2)}(${flow})`;
         }
         document.getElementById('balWind').textContent = windTxt;
 
@@ -3305,13 +3270,13 @@
         } else if (info.status === 'turn') {
           pChip.className = 'bal-chip warn';
           const turnDir = info.rawDx >= 0 ? '▶ 오른쪽' : '◀ 왼쪽';
-          pValEl.textContent = `${turnDir} 전환 (${info.powerPct.toFixed(1)}%)`;
+          pValEl.textContent = `${turnDir} 전환 (${info.powerPct.toFixed(1)})`;
         } else if (info.status === 'over') {
           pChip.className = 'bal-chip warn';
-          pValEl.textContent = `${info.powerPct.toFixed(1)}% (사거리 초과)`;
+          pValEl.textContent = `${info.powerPct.toFixed(1)} (사거리 초과)`;
         } else {
           pChip.className = 'bal-chip hit';
-          pValEl.textContent = `${info.powerPct.toFixed(1)}%`;
+          pValEl.textContent = `${info.powerPct.toFixed(1)}`;
         }
 
         const fLines = document.getElementById('balFormulaLines');
@@ -3327,14 +3292,11 @@
           <div class="bal-explain-mini">
             <span><b class="mv-dx">Δx</b> 가로거리</span>
             <span><b class="mv-dy">Δy</b> 높이차(+위/−아래)</span>
-            <span><b class="mv-aw">W</b> 바람(+순풍/−역풍)</span>
+            <span><b class="mv-aw">W</b> 바람가속도(+순풍/−역풍)</span>
             <span><b class="mv-th">θ</b> 각도</span>
-            <span><b class="mv-g">g</b> 중력(0.25)</span>
-            <span><b class="mv-vm">V</b> ${escapeHtml(info.weaponName)} 기준탄속(${info.maxSpeedVal})</span>
-            <span><b class="mv-aw">k</b> 바람계수(${info.windCoeff})</span>
+            <span style="color:#94a3b8;">(단위 기준: 중력 g = 1 · 파워 P = 초속도 · 전 무기 공통)</span>
           </div>`;
 
-        // 해설 모달이 열려 있으면 실시간으로 내용도 갱신
         if (!document.getElementById('formulaModal').classList.contains('hidden')) {
           renderFormulaGuideModal();
         }
@@ -3347,67 +3309,51 @@
           document.getElementById('guideCurrEq').textContent = '전투를 시작하면 현재 탱크 상태가 자동으로 대입됩니다.';
           document.getElementById('guideCurrSummary').textContent = '';
           document.getElementById('guideVarTbody').innerHTML = '';
-          document.getElementById('guideConstTbody').innerHTML = '';
           return;
         }
-
-        const wc = info.windCoeff;
-        const vm = info.maxSpeedVal;
 
         document.getElementById('guideCurrEq').innerHTML = buildCurrentFormulaHtml(info);
         const sumEl = document.getElementById('guideCurrSummary');
         if (info.status === 'ok') {
-          sumEl.innerHTML = `👉 지금 <b>${Math.round(info.angleDeg)}°</b> 각도에서 <b>${info.powerPct.toFixed(1)}%</b> 파워로 발사하면 약 <b>${info.tFlight.toFixed(1)}프레임(${(info.tFlight / 60).toFixed(2)}초)</b> 비행 후 <b>${escapeHtml(info.enemy.name)}</b>에게 정통으로 명중합니다!`;
+          sumEl.innerHTML = `👉 지금 <b>${Math.round(info.angleDeg)}°</b> 각도에서 파워(초속도) <b>${info.powerPct.toFixed(1)}</b>로 발사하면 약 <b>${(info.tFrames / 60).toFixed(2)}초</b>(물리시간 t=${info.tUnit.toFixed(1)}) 비행 후 <b>${escapeHtml(info.enemy.name)}</b>에게 정통으로 명중합니다!`;
         } else if (info.status === 'low_angle') {
-          sumEl.innerHTML = `⚠️ 현재 각도(${Math.round(info.angleDeg)}°)가 적의 높이보다 낮아 직선이 아래로 향합니다(Δx·sinθ − Δy·cosθ ≤ 0). <b>▲ 버튼으로 각도를 올려주세요.</b>`;
+          sumEl.innerHTML = `⚠️ 현재 각도(${Math.round(info.angleDeg)}°)가 상대 높이보다 낮아 직선이 아래로 향합니다(Δx·sinθ − Δy·cosθ ≤ 0). <b>▲ 버튼으로 각도를 올려주세요.</b>`;
         } else if (info.status === 'headwind') {
-          sumEl.innerHTML = `⚠️ 역풍이 매우 강해 현재 고각에서는 포탄이 되돌아옵니다(g·cosθ + k·W·sinθ ≤ 0). <b>▼ 버튼으로 각도를 낮춰주세요.</b>`;
+          sumEl.innerHTML = `⚠️ 역풍이 매우 강해 현재 고각에서는 포탄이 되돌아옵니다(cosθ + W·sinθ ≤ 0). <b>▼ 버튼으로 각도를 낮춰주세요.</b>`;
         } else if (info.status === 'over') {
-          sumEl.innerHTML = `⚠️ 계산된 필요 파워가 <b>${info.powerPct.toFixed(1)}%</b>로 최대치(100%)를 넘습니다. 적에게 조금 다가가거나 45° 근처로 각도를 조정해 보세요.`;
+          sumEl.innerHTML = `⚠️ 계산된 필요 파워가 <b>${info.powerPct.toFixed(1)}</b>로 최대치(100)를 넘습니다. 상대에게 조금 다가가거나 45° 근처로 각도를 조정해 보세요.`;
         } else {
-          sumEl.innerHTML = `👉 방향을 적 쪽으로 돌린 뒤 <b>${info.powerPct.toFixed(1)}%</b>로 발사하면 명중합니다.`;
+          sumEl.innerHTML = `👉 방향을 상대 쪽으로 돌린 뒤 파워 <b>${info.powerPct.toFixed(1)}</b>로 발사하면 명중합니다.`;
         }
 
-        const wFlow = Math.abs(info.windEff) < 0.01 ? '무풍' : (info.windEff > 0 ? '순풍 · 파워 절감' : '역풍 · 파워 증가');
+        const wFlow = Math.abs(info.windEff) < 0.001 ? '무풍' : (info.windEff > 0 ? '순풍 · 파워 절감' : '역풍 · 파워 증가');
         document.getElementById('guideVarTbody').innerHTML = `
-          <tr><td><b class="mv-dx">Δx</b></td><td><b>${Math.round(info.absDx)} px</b></td><td>내 포구 끝에서 상대(${escapeHtml(info.enemy.name)}) 중심까지의 가로 거리</td></tr>
-          <tr><td><b class="mv-dy">Δy</b></td><td><b>${info.dy >= 0 ? '+' : ''}${Math.round(info.dy)} px</b></td><td>상대와의 높이 차 (상대가 나보다 높으면 <b>+</b>, 낮으면 <b>−</b>)</td></tr>
-          <tr><td><b class="mv-aw">W</b></td><td><b>${info.windEff > 0 ? '+' : ''}${info.windEff.toFixed(1)}</b></td><td>상단 HUD 바람 숫자 (상대 방향 <b>+순풍</b>, 반대 <b>−역풍</b> · <i>${wFlow}</i>)</td></tr>
+          <tr><td><b class="mv-dx">Δx</b></td><td><b>${Math.round(info.dxUnit)}</b></td><td>내 포구 끝에서 상대(${escapeHtml(info.enemy.name)}) 중심까지의 가로 거리</td></tr>
+          <tr><td><b class="mv-dy">Δy</b></td><td><b>${info.dyUnit >= 0 ? '+' : ''}${Math.round(info.dyUnit)}</b></td><td>상대와의 높이 차 (상대가 나보다 높으면 <b>+</b>, 낮으면 <b>−</b>)</td></tr>
+          <tr><td><b class="mv-aw">W</b></td><td><b>${info.windEff > 0 ? '+' : ''}${info.windEff.toFixed(2)}</b></td><td>상단 바람가속도 (상대 방향 <b>+순풍</b>, 반대 <b>−역풍</b> · <i>${wFlow}</i> · 중력=1 대비 비율)</td></tr>
           <tr><td><b class="mv-th">θ</b></td><td><b>${Math.round(info.angleDeg)}°</b></td><td>포신이 지면과 이루는 발사 각도 (sinθ=${info.sinT.toFixed(2)}, cosθ=${info.cosT.toFixed(2)})</td></tr>
         `;
 
-        document.getElementById('guideConstTbody').innerHTML = `
-          <tr><td><b class="mv-g">g</b></td><td><b>0.25</b></td><td><b>중력가속도</b> — 매 프레임 포탄을 아래로 끌어당기는 일정한 힘 (모든 무기 공통)</td></tr>
-          <tr><td><b class="mv-vm">V</b></td><td><b>${vm}</b></td><td><b>${escapeHtml(info.weaponName)} 기준 탄속</b> — 파워 100%로 쐈을 때 출발 속도 (기본 16.4 × 무기배율 ${info.weaponSpeedScale}). 필요한 속도를 0~100% 파워로 환산하는 기준입니다.</td></tr>
-          <tr><td><b class="mv-aw">k</b></td><td><b>${wc}</b></td><td><b>바람계수</b> — 화면 바람 숫자(W)를 실제 포탄이 밀리는 가속도로 바꾸는 계수 (기본 0.011 × 무기 바람영향 ${info.weaponWindScale}). 즉 <b>k·W</b>가 실제 바람 가속도입니다.</td></tr>
-        `;
-
-        document.getElementById('guideTipsList').innerHTML = `
-          <li><strong>분자 <span class="mv-g">g</span>·<span class="mv-dx">Δx</span> + <span class="mv-aw">k·W</span>·<span class="mv-dy">Δy</span></strong>: 상대가 멀수록(<span class="mv-dx">Δx</span>↑) 더 큰 파워가 필요합니다.</li>
-          <li><strong>루트 안 첫째 괄호 (<span class="mv-dx">Δx</span>·sin<span class="mv-th">θ</span> − <span class="mv-dy">Δy</span>·cos<span class="mv-th">θ</span>)</strong>: 포신 직선이 상대보다 위로 향해 있어야 포탄이 중력으로 떨어지며 명중합니다. 이 값이 0 이하면 각도를 올려야 합니다!</li>
-          <li><strong>루트 안 둘째 괄호 (<span class="mv-g">g</span>·cos<span class="mv-th">θ</span> + <span class="mv-aw">k·W</span>·sin<span class="mv-th">θ</span>)</strong>: <span class="mv-aw">순풍(W &gt; 0)</span>이면 분모가 커져서 필요한 파워가 줄어들고, <span class="mv-aw">역풍(W &lt; 0)</span>이면 분모가 작아져서 더 세게 쏴야 합니다.</li>
-        `;
-
         document.getElementById('guideStep1Eq').innerHTML = `
-          ① <span class="mv-dx">Δx</span> = v₀·cos<span class="mv-th">θ</span>·t + ½·<span class="mv-aw">k·W</span>·t²
+          ① <span class="mv-dx">Δx</span> = <b>P</b>·cos<span class="mv-th">θ</span>·t + ½·<span class="mv-aw">W</span>·t²
           &nbsp;&nbsp;|&nbsp;&nbsp;
-          ② <span class="mv-dy">Δy</span> = v₀·sin<span class="mv-th">θ</span>·t − ½·<span class="mv-g">g</span>·t²`;
+          ② <span class="mv-dy">Δy</span> = <b>P</b>·sin<span class="mv-th">θ</span>·t − ½·t²`;
 
         document.getElementById('guideStep2Eq').innerHTML = `
-          <span class="mv-dx">Δx</span>·sin<span class="mv-th">θ</span> − <span class="mv-dy">Δy</span>·cos<span class="mv-th">θ</span> = ½(<span class="mv-g">g</span>·cos<span class="mv-th">θ</span> + <span class="mv-aw">k·W</span>·sin<span class="mv-th">θ</span>)·t²
+          <span class="mv-dx">Δx</span>·sin<span class="mv-th">θ</span> − <span class="mv-dy">Δy</span>·cos<span class="mv-th">θ</span> = ½(cos<span class="mv-th">θ</span> + <span class="mv-aw">W</span>·sin<span class="mv-th">θ</span>)·t²
           &nbsp;⇒&nbsp;
-          t = <span class="sqrt-box"><span class="sqrt-rad">√</span><span class="sqrt-body"><span class="frac"><span class="frac-top">2(<span class="mv-dx">Δx</span>·sin<span class="mv-th">θ</span> − <span class="mv-dy">Δy</span>·cos<span class="mv-th">θ</span>)</span><span class="frac-bot"><span class="mv-g">g</span>·cos<span class="mv-th">θ</span> + <span class="mv-aw">k·W</span>·sin<span class="mv-th">θ</span></span></span></span></span>`;
+          t = <span class="sqrt-box"><span class="sqrt-rad">√</span><span class="sqrt-body"><span class="frac"><span class="frac-top">2(<span class="mv-dx">Δx</span>·sin<span class="mv-th">θ</span> − <span class="mv-dy">Δy</span>·cos<span class="mv-th">θ</span>)</span><span class="frac-bot">cos<span class="mv-th">θ</span> + <span class="mv-aw">W</span>·sin<span class="mv-th">θ</span></span></span></span></span>`;
 
         document.getElementById('guideStep3Eq').innerHTML = `
-          <span class="mv-g">g</span>·<span class="mv-dx">Δx</span> + <span class="mv-aw">k·W</span>·<span class="mv-dy">Δy</span> = v₀·t·(<span class="mv-g">g</span>·cos<span class="mv-th">θ</span> + <span class="mv-aw">k·W</span>·sin<span class="mv-th">θ</span>)`;
+          <span class="mv-dx">Δx</span> + <span class="mv-aw">W</span>·<span class="mv-dy">Δy</span> = <b>P</b>·t·(cos<span class="mv-th">θ</span> + <span class="mv-aw">W</span>·sin<span class="mv-th">θ</span>)`;
 
-        document.getElementById('guideStep2Live').textContent = info.tFlight
-          ? `▶ 현재 상태 계산 (g=0.25, k=${wc}): 체공시간 t ≈ ${info.tFlight.toFixed(2)} 프레임 (약 ${(info.tFlight / 60).toFixed(2)}초)`
+        document.getElementById('guideStep2Live').textContent = info.tUnit
+          ? `▶ 현재 상태 계산: 체공시간 t ≈ ${info.tUnit.toFixed(2)} (실제 약 ${(info.tFrames / 60).toFixed(2)}초)`
           : '▶ 현재 각도/바람 조건에서는 루트 안이 0 이하라 도달할 수 없습니다.';
 
-        document.getElementById('guideStep4Live').textContent = info.v0 && info.v0 > 0
-          ? `▶ 현재 상태 계산 (V=${vm}): 필요 출발속도 v₀ = ${info.topVal.toFixed(2)} ÷ ${info.denomSqrt.toFixed(2)} = ${info.v0.toFixed(2)}  →  명중 파워 P = (100 ÷ ${vm}) × ${info.v0.toFixed(2)} = ${info.powerPct.toFixed(1)}%`
-          : '▶ 각도를 조절하면 실시간 필요 출발속도 v₀와 파워 P가 바로 계산됩니다.';
+        document.getElementById('guideStep4Live').textContent = info.powerPct && info.powerPct > 0 && info.denomSqrt
+          ? `▶ 현재 상태 계산: 명중 파워 P = ${info.topVal.toFixed(1)} ÷ ${info.denomSqrt.toFixed(2)} = ${info.powerPct.toFixed(1)}`
+          : '▶ 각도를 조절하면 실시간 명중 파워 P가 바로 계산됩니다.';
       }
 
       /* ========================
@@ -3441,15 +3387,15 @@
         const wVal = document.getElementById('windVal');
         const wFill = document.getElementById('windBarFill');
         const absW = Math.abs(state.wind);
-        wVal.textContent = `${state.wind > 0 ? '+' : state.wind < 0 ? '-' : ''}${absW.toFixed(1)}`;
+        wVal.textContent = `${state.wind > 0 ? '+' : state.wind < 0 ? '-' : ''}${absW.toFixed(2)}`;
         if (state.wind > 0) {
           wArrow.textContent = '→';
           wFill.style.left = '50%';
-          wFill.style.width = `${Math.min(50, (absW / 9) * 50)}%`;
+          wFill.style.width = `${Math.min(50, (absW / WIND_MAX) * 50)}%`;
           wFill.style.background = '#38bdf8';
         } else if (state.wind < 0) {
           wArrow.textContent = '←';
-          const pct = Math.min(50, (absW / 9) * 50);
+          const pct = Math.min(50, (absW / WIND_MAX) * 50);
           wFill.style.left = `${50 - pct}%`;
           wFill.style.width = `${pct}%`;
           wFill.style.background = '#f472b6';
@@ -3465,13 +3411,13 @@
         document.getElementById('odPct').textContent = `${Math.floor(u.od)}%`;
 
         document.getElementById('powerFill').style.width = `${state.chargeVal}%`;
-        document.getElementById('powerText').textContent = `${state.chargeVal.toFixed(1)}%`;
+        document.getElementById('powerText').textContent = `${state.chargeVal.toFixed(1)}`;
         const prevEl = document.getElementById('powerPrev');
         const prevLbl = document.getElementById('powerPrevLabel');
         if (u.prevPower !== null) {
           prevEl.style.display = 'block';
           prevEl.style.left = `calc(${u.prevPower}% - 1.5px)`;
-          prevLbl.textContent = `(이전 ${u.prevPower.toFixed(1)}%)`;
+          prevLbl.textContent = `(이전 ${u.prevPower.toFixed(1)})`;
         } else {
           prevEl.style.display = 'none';
           prevLbl.textContent = '';
@@ -3953,7 +3899,7 @@
 
       function updatePhysics(dt) {
         state.clouds.forEach((c) => {
-          c.x += (c.speed + state.wind * 0.04);
+          c.x += (c.speed + state.wind * 0.9);
           if (c.x > WORLD_W + 90) c.x = -90;
           if (c.x < -90) c.x = WORLD_W + 90;
         });
